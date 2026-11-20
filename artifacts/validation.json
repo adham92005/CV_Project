@@ -1,0 +1,160 @@
+{
+  "model": "ConvNeXt-Tiny",
+  "training": "ImageNet-pretrained frozen backbone with a trained linear head",
+  "classes": [
+    "Bird",
+    "Cat",
+    "Dog"
+  ],
+  "device": "cpu",
+  "image_size": 128,
+  "seed": 42,
+  "split_counts": {
+    "train": {
+      "Bird": 6406,
+      "Cat": 960,
+      "Dog": 2301
+    },
+    "validation": {
+      "Bird": 1593,
+      "Cat": 240,
+      "Dog": 584
+    },
+    "test": {
+      "Bird": 3431,
+      "Dog": 1234,
+      "Cat": 514
+    }
+  },
+  "best_epoch": 5,
+  "validation_accuracy": 0.9991725279271825,
+  "validation_correct": 2415,
+  "validation_count": 2417,
+  "confusion_matrix": [
+    [
+      1593,
+      0,
+      0
+    ],
+    [
+      0,
+      238,
+      2
+    ],
+    [
+      0,
+      0,
+      584
+    ]
+  ],
+  "examples": [
+    {
+      "path": "Birds/images/Nighthawk/Nighthawk_0068_82368.jpg",
+      "label": "Bird",
+      "subclass": "Nighthawk",
+      "prediction": "Bird",
+      "confidence": 0.9999773502349854
+    },
+    {
+      "path": "Cats/images/Russian_Blue/Russian_Blue_88.jpg",
+      "label": "Cat",
+      "subclass": "Russian_Blue",
+      "prediction": "Cat",
+      "confidence": 0.9997820258140564
+    },
+    {
+      "path": "Dogs/images/havanese/havanese_18.jpg",
+      "label": "Dog",
+      "subclass": "havanese",
+      "prediction": "Dog",
+      "confidence": 0.9986244440078735
+    }
+  ],
+  "history": [
+    {
+      "epoch": 1,
+      "train_loss": 0.1838271552832664,
+      "train_accuracy": 0.9539671045826006,
+      "validation_loss": 0.02614942379295826,
+      "validation_accuracy": 0.9979313015937805
+    },
+    {
+      "epoch": 2,
+      "train_loss": 0.019155415093996965,
+      "train_accuracy": 0.9981379952415433,
+      "validation_loss": 0.015559123829007149,
+      "validation_accuracy": 0.9979313015937805
+    },
+    {
+      "epoch": 3,
+      "train_loss": 0.012326409515782264,
+      "train_accuracy": 0.9987586634943623,
+      "validation_loss": 0.012064511887729168,
+      "validation_accuracy": 0.9987587928771973
+    },
+    {
+      "epoch": 4,
+      "train_loss": 0.009057788611808296,
+      "train_accuracy": 0.999275887038378,
+      "validation_loss": 0.010020715184509754,
+      "validation_accuracy": 0.9991725087165833
+    },
+    {
+      "epoch": 5,
+      "train_loss": 0.006999944009564473,
+      "train_accuracy": 0.9994827764559843,
+      "validation_loss": 0.008651266805827618,
+      "validation_accuracy": 0.9991725087165833
+    },
+    {
+      "epoch": 6,
+      "train_loss": 0.005553859433459236,
+      "train_accuracy": 0.9995862211647875,
+      "validation_loss": 0.007708886172622442,
+      "validation_accuracy": 0.9983450770378113
+    },
+    {
+      "epoch": 7,
+      "train_loss": 0.004583083961072863,
+      "train_accuracy": 0.9997931105823937,
+      "validation_loss": 0.007092084735631943,
+      "validation_accuracy": 0.9987587928771973
+    },
+    {
+      "epoch": 8,
+      "train_loss": 0.0038209652170358554,
+      "train_accuracy": 1.0,
+      "validation_loss": 0.006523114629089832,
+      "validation_accuracy": 0.9987587928771973
+    },
+    {
+      "epoch": 9,
+      "train_loss": 0.003248610695818439,
+      "train_accuracy": 1.0,
+      "validation_loss": 0.0061045484617352486,
+      "validation_accuracy": 0.9987587928771973
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.0028230919881004255,
+      "train_accuracy": 1.0,
+      "validation_loss": 0.005779259372502565,
+      "validation_accuracy": 0.9987587928771973
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0024913411956436348,
+      "train_accuracy": 1.0,
+      "validation_loss": 0.005447849631309509,
+      "validation_accuracy": 0.9987587928771973
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.002203835140698115,
+      "train_accuracy": 1.0,
+      "validation_loss": 0.005236793775111437,
+      "validation_accuracy": 0.9987587928771973
+    }
+  ],
+  "training_seconds": 164.2
+}

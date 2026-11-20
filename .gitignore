@@ -1,0 +1,7 @@
+__pycache__/
+/.venv/
+/.packages/
+/.packages-cpu/
+/.work/
+/artifacts/*.pt
+/CVDatasetFall26/
