@@ -1,0 +1,40 @@
+2026-11-20 22:09:41,897 | ConvNeXt-Tiny | cpu | unfreeze 1 stage(s) | 256-dimensional embedding | 160px | seed 42
+2026-11-20 22:09:41,897 | Bird crops | SSDLite | confidence >= 0.20 | weights .work\weights\ssdlite320_mobilenet_v3_large_coco-a79551df.pth
+2026-11-20 22:09:41,898 | Segmented inputs | SegFormer-B2 | C:\CV_project\CV_Project\artifacts\segformer_b2.pt
+2026-11-20 22:09:41,898 | Bird/detected | train input preparation
+2026-11-20 22:09:43,351 |   Frozen prefix | batch 1/201
+2026-11-20 22:10:51,614 |   Frozen prefix | batch 50/201
+2026-11-20 22:12:01,770 |   Frozen prefix | batch 100/201
+2026-11-20 22:14:20,078 |   Frozen prefix | batch 150/201
+2026-11-20 22:15:40,488 |   Frozen prefix | batch 200/201
+2026-11-20 22:15:40,796 |   Frozen prefix | batch 201/201
+2026-11-20 22:15:40,961 |   6318/6406 images produced usable detected inputs
+2026-11-20 22:15:40,962 | Bird/detected | validation input preparation
+2026-11-20 22:15:42,459 |   Frozen prefix | batch 1/50
+2026-11-20 22:17:25,074 |   Frozen prefix | batch 50/50
+2026-11-20 22:17:25,140 |   1563/1593 images produced usable detected inputs
+2026-11-20 22:17:25,187 | Bird/detected | 5-way 5-shot | 156 base, 39 novel subclasses | encoder LR 2e-05, head LR 0.00075, scale 18.0
+2026-11-20 22:17:25,998 |   episode 1/600 | train accuracy (last 1) 100.00% | loss 0.0716
+2026-11-20 22:19:31,532 |   episode 200/600 | train accuracy (last 200) 91.64% | loss 0.0020
+2026-11-20 22:21:14,713 |   episode 400/600 | train accuracy (last 200) 94.54% | loss 0.0254
+2026-11-20 22:22:56,882 |   episode 600/600 | train accuracy (last 200) 95.62% | loss 0.0230
+2026-11-20 22:23:09,031 | Bird detected | novel episodic validation 93.34% | all-subclass validation 48.82%
+2026-11-20 22:23:09,047 | Bird/segmented | train input preparation
+2026-11-20 22:23:12,449 |   Frozen prefix | batch 1/201
+2026-11-20 22:26:30,238 |   Frozen prefix | batch 50/201
+2026-11-20 22:29:17,672 |   Frozen prefix | batch 100/201
+2026-11-20 22:32:02,532 |   Frozen prefix | batch 150/201
+2026-11-20 22:34:46,144 |   Frozen prefix | batch 200/201
+2026-11-20 22:34:46,863 |   Frozen prefix | batch 201/201
+2026-11-20 22:34:47,119 |   6404/6406 images produced usable segmented inputs
+2026-11-20 22:34:47,120 | Bird/segmented | validation input preparation
+2026-11-20 22:34:50,085 |   Frozen prefix | batch 1/50
+2026-11-20 22:37:29,530 |   Frozen prefix | batch 50/50
+2026-11-20 22:37:29,599 |   1589/1593 images produced usable segmented inputs
+2026-11-20 22:37:29,633 | Bird/segmented | 5-way 5-shot | 156 base, 39 novel subclasses | encoder LR 2e-05, head LR 0.00075, scale 18.0
+2026-11-20 22:37:30,137 |   episode 1/600 | train accuracy (last 1) 88.00% | loss 0.3571
+2026-11-20 22:39:10,353 |   episode 200/600 | train accuracy (last 200) 84.32% | loss 0.2728
+2026-11-20 22:40:50,190 |   episode 400/600 | train accuracy (last 200) 88.96% | loss 1.1371
+2026-11-20 22:42:30,364 |   episode 600/600 | train accuracy (last 200) 91.66% | loss 0.0031
+2026-11-20 22:42:42,717 | Bird segmented | novel episodic validation 84.46% | all-subclass validation 34.42%
+2026-11-20 22:42:42,884 | Checkpoint .work\bird-recognition\model.pt | validation metrics .work\bird-recognition\metrics.json

@@ -8,6 +8,7 @@ import customtkinter as ctk
 from PIL import Image, ImageOps
 
 from cv_project.data import ARTIFACTS, CLASSES, DATASET, MANIFEST, SPLITS, load_rgb, read_json
+from cv_project.segmentation_results import best_segmentation, segmentation_paths
 
 BACKGROUND = "#10171A"
 SURFACE = "#172125"
@@ -20,7 +21,6 @@ ACCENT_HOVER = "#B7ECD4"
 TRAIN_COLOR = "#90B7DB"
 WARNING = "#F4BD91"
 METRICS = ARTIFACTS / "validation.json"
-SEGMENTATION_METRICS = ARTIFACTS / "segmentation_validation.json"
 FEW_SHOT_METRICS = ARTIFACTS / "few_shot_validation.json"
 WINDOWS_IMAGE_PICKER = r"""
 $ErrorActionPreference = 'Stop'
@@ -54,6 +54,7 @@ class AnimalRecognitionApp(ctk.CTk):
         self.minsize(980, 760)
         self.manifest = read_json(MANIFEST) if MANIFEST.exists() else None
         self.metrics = read_json(METRICS) if METRICS.exists() else None
+        self.segmentation_checkpoint, self.segmentation_metrics, self.segmentation_examples = best_segmentation()
         self.recognition_stages = None
         self.picker_process = None
         self.executor = ThreadPoolExecutor(max_workers=1)
@@ -241,9 +242,10 @@ class AnimalRecognitionApp(ctk.CTk):
     def build_segmentation(self, parent):
         panel = self.panel(parent)
         panel.pack(fill="both", expand=True)
-        label(panel, "SegFormer-B0 validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
-        if SEGMENTATION_METRICS.is_file():
-            metrics = read_json(SEGMENTATION_METRICS)
+        metrics = read_json(self.segmentation_metrics) if self.segmentation_metrics.is_file() else None
+        name = metrics["model"] if metrics else "SegFormer"
+        label(panel, f"{name} validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
+        if metrics:
             best = metrics["best"]
             summary = (f"{best['mean_iou']:.2%} mean IoU     ·     "
                        f"{best['pixel_accuracy']:.2%} pixel accuracy     ·     "
@@ -252,6 +254,11 @@ class AnimalRecognitionApp(ctk.CTk):
             values = "    ·    ".join(f"{name} {value:.2%}" for name, value in best["per_class_iou"].items()
                                       if value is not None)
             label(panel, f"Per-class IoU    {values}", 13, MUTED).pack(anchor="w", padx=20)
+        comparisons = [read_json(path) for variant in ("b0", "b1", "b2")
+                       if (path := segmentation_paths(variant)[1]).is_file()]
+        if len(comparisons) > 1:
+            scores = "    ·    ".join(f"{run['model']} {run['best']['mean_iou']:.2%} mIoU" for run in comparisons)
+            label(panel, scores, 13, MUTED).pack(anchor="w", padx=20)
 
         self.seg_status = label(panel, "Choose an image to see its predicted mask and foreground.", 13, MUTED,
                                 wraplength=830, justify="left")
@@ -259,7 +266,7 @@ class AnimalRecognitionApp(ctk.CTk):
         self.seg_images = ctk.CTkFrame(panel, fg_color="transparent")
         self.seg_images.pack(fill="both", expand=True, padx=20, pady=(5, 15))
         self.seg_example = label(self.seg_images, "", 14)
-        examples = ARTIFACTS / "segmentation_examples.png"
+        examples = self.segmentation_examples
         if examples.is_file():
             preview = ImageOps.contain(load_rgb(examples), (600, 410))
             self.seg_example.configure(image=ctk.CTkImage(light_image=preview, size=preview.size))
@@ -281,15 +288,22 @@ class AnimalRecognitionApp(ctk.CTk):
         panel = self.panel(parent)
         panel.pack(fill="both", expand=True)
         label(panel, "ConvNeXt-Tiny few-shot validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
-        if FEW_SHOT_METRICS.is_file():
-            metrics = read_json(FEW_SHOT_METRICS)
+        updated_metrics = ARTIFACTS / "few_shot_validation_finetuned.json"
+        runs = {}
+        for path in (FEW_SHOT_METRICS, updated_metrics):
+            if path.is_file():
+                for row in read_json(path)["experiments"]:
+                    runs[row["parent"], row["input"]] = row
+        if runs:
             table = ctk.CTkFrame(panel, fg_color=INSET, corner_radius=10)
             table.pack(fill="x", padx=20, pady=(7, 10))
             table.grid_columnconfigure((0, 1, 2, 3), weight=1)
             headings = ("Input", "Episode", "Novel-subclass accuracy", "All-subclass accuracy")
             for column, title in enumerate(headings):
                 label(table, title, 13, MUTED, "bold").grid(row=0, column=column, sticky="w", padx=12, pady=(5, 0))
-            for index, row in enumerate(metrics["experiments"], start=1):
+            ordered = sorted(runs, key=lambda key: (CLASSES.index(key[0]), key[1]))
+            for index, key in enumerate(ordered, start=1):
+                row = runs[key]
                 values = (f"{row['parent']} · {row['input']}", f"{row['ways']}-way, {row['shots']}-shot",
                           f"{row['novel_validation_accuracy']:.2%}", f"{row['all_subclass_validation_accuracy']:.2%}")
                 for column, value in enumerate(values):
@@ -311,7 +325,7 @@ class AnimalRecognitionApp(ctk.CTk):
         if self.recognition_stages is None:
             from cv_project.inference import RecognitionStages
 
-            self.recognition_stages = RecognitionStages(self.model_future.result())
+            self.recognition_stages = RecognitionStages(self.model_future.result(), self.segmentation_checkpoint)
         return self.recognition_stages.analyze(image, parent)
 
     def show_analysis(self, future, parent):
@@ -334,9 +348,14 @@ class AnimalRecognitionApp(ctk.CTk):
         for variant, matches in rankings.items():
             card = ctk.CTkFrame(self.shot_predictions, fg_color=INSET, corner_radius=10)
             card.pack(side="left", fill="both", expand=True, padx=(0, 8))
-            label(card, f"{variant.title()} image", 15, ACCENT, "bold").pack(anchor="w", padx=13, pady=(5, 0))
+            title = f"{variant.title()} image"
+            if variant == "segmented":
+                source = self.recognition_stages.recognizer.source_for(parent, variant)
+                title += f" · {source.segmenter.name}"
+            label(card, title, 15, ACCENT, "bold").pack(anchor="w", padx=13, pady=(5, 0))
             if not matches:
-                label(card, f"No {parent.lower()} foreground found.", 13, MUTED).pack(anchor="w", padx=13)
+                message = "No bird detected." if variant == "detected" else f"No {parent.lower()} foreground found."
+                label(card, message, 13, MUTED).pack(anchor="w", padx=13)
             for index, (name, score) in enumerate(matches, start=1):
                 label(card, f"{index}.  {name.replace('_', ' ')}   {score:.3f}", 14).pack(anchor="w", padx=13)
 

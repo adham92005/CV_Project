@@ -1,0 +1,101 @@
+{
+  "model": "SegFormer-B2",
+  "pretrained": ".work/weights/segformer-b2",
+  "labels": [
+    "Background",
+    "Bird",
+    "Cat",
+    "Dog"
+  ],
+  "image_size": 160,
+  "seed": 42,
+  "device": "cpu",
+  "validation_reference_size": 128,
+  "geometry": "letterbox",
+  "label_smoothing": 0.05,
+  "dice_weight": 1.0,
+  "encoder_training_scope": "last",
+  "train_count": 9667,
+  "validation_count": 2417,
+  "training_seconds": 1942.9,
+  "best": {
+    "loss": 0.4906419699947648,
+    "pixel_accuracy": 0.9600625785856046,
+    "mean_iou": 0.8543089999751146,
+    "per_class_iou": {
+      "Background": 0.9548938127690868,
+      "Bird": 0.8134631358920011,
+      "Cat": 0.7951060013218346,
+      "Dog": 0.8537730499175356
+    },
+    "confusion_matrix": [
+      [
+        29659358,
+        353251,
+        208187,
+        243272
+      ],
+      [
+        350572,
+        3110234,
+        2549,
+        3576
+      ],
+      [
+        64243,
+        631,
+        1733572,
+        32116
+      ],
+      [
+        181490,
+        2635,
+        139005,
+        3515437
+      ]
+    ],
+    "epoch": 1,
+    "train_loss": 0.5486892437730171
+  },
+  "history": [
+    {
+      "loss": 0.4906419699947648,
+      "pixel_accuracy": 0.9600625785856046,
+      "mean_iou": 0.8543089999751146,
+      "per_class_iou": {
+        "Background": 0.9548938127690868,
+        "Bird": 0.8134631358920011,
+        "Cat": 0.7951060013218346,
+        "Dog": 0.8537730499175356
+      },
+      "confusion_matrix": [
+        [
+          29659358,
+          353251,
+          208187,
+          243272
+        ],
+        [
+          350572,
+          3110234,
+          2549,
+          3576
+        ],
+        [
+          64243,
+          631,
+          1733572,
+          32116
+        ],
+        [
+          181490,
+          2635,
+          139005,
+          3515437
+        ]
+      ],
+      "epoch": 1,
+      "train_loss": 0.5486892437730171
+    }
+  ]
+}

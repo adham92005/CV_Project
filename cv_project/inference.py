@@ -1,27 +1,20 @@
 """Run the later stages using the parent class already predicted by the GUI."""
 
-from .checkpoints import load_checkpoint
-from .few_shot import CHECKPOINT, INPUTS, rank_subclasses
-from .segmentation import COLORS, LABEL_IDS, AnimalSegmenter, foreground_image
+from .few_shot import INPUTS, SubclassRecognizer
+from .segmentation import CHECKPOINT as B0_CHECKPOINT, COLORS, AnimalSegmenter, foreground_image
 
 
 class RecognitionStages:
-    def __init__(self, classifier):
-        self.classifier = classifier
-        self.segmenter = AnimalSegmenter(device=classifier.device)
-        self.experiments = load_checkpoint(CHECKPOINT)["experiments"]
+    def __init__(self, classifier, segmentation_checkpoint=B0_CHECKPOINT):
+        self.segmenter = AnimalSegmenter(segmentation_checkpoint, classifier.device)
+        self.recognizer = SubclassRecognizer(classifier.device, classifier=classifier)
+        if self.recognizer.segmenter_path.resolve() == segmentation_checkpoint.resolve():
+            self.recognizer.segmenter = self.segmenter
 
     def analyze(self, image, parent):
         mask = self.segmenter.predict(image)
         foreground = foreground_image(image, mask, parent)
-        has_foreground = bool(mask.histogram()[LABEL_IDS[parent]])
-        rankings = {}
-        for variant in INPUTS[parent]:
-            if variant == "segmented" and not has_foreground:
-                rankings[variant] = []
-                continue
-            source = image if variant == "original" else foreground
-            feature = self.classifier.embed(source)
-            rankings[variant] = rank_subclasses(feature, self.experiments[f"{parent}/{variant}"], self.classifier.device)
+        rankings = {variant: self.recognizer.predict(image, parent, variant) for variant in INPUTS[parent]
+                    if self.recognizer.source_for(parent, variant) is not None}
         mask.putpalette(COLORS.flatten().tolist())
         return mask.convert("RGB"), foreground, rankings

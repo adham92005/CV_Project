@@ -75,23 +75,39 @@ To retrain these stages, install the current requirements and place the dataset 
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m cv_project.segmentation
+.\.venv\Scripts\python.exe -m cv_project.segmentation --variant b2 --size 160 --epochs 1 --fine-tune-last-stage
 .\.venv\Scripts\python.exe -m cv_project.few_shot
 ```
 
-The segmentation command initializes SegFormer-B0 from NVIDIA's pretrained ADE20K weights. To use the downloaded weights in this workspace, add `--pretrained .work/weights/segformer-b0`. The baseline freezes the encoder and trains the decoder for four pixel labels: Background, Bird, Cat, and Dog. Model selection uses mean intersection over union averaged across the four validation labels. The supplied annotations include eight all-background masks in training and one in validation.
+The updated segmentation command initializes SegFormer-B2 from NVIDIA's pretrained ADE20K weights. To use the downloaded weights in this workspace, add `--pretrained .work/weights/segformer-b2`. This experiment trains the decoder and the last encoder stage with cross-entropy (0.05 label smoothing) plus foreground Dice loss, weighted equally. The training transforms are paired horizontal flips and mild RGB color jitter. Aspect-ratio-preserving resize and padding keep the full image in view. Padding is excluded from both losses.
 
-The best CPU run used 128×128 inputs and reached **70.55% mean IoU** and **92.33% pixel accuracy** on 2,417 validation images at epoch 3. Per-class IoUs were 93.07% for background, 68.14% for bird, 54.25% for cat, and 66.75% for dog.
+Both runs scored the same 2,417 validation images on the same unpadded 128×128 target grid. The B2 run used 160×160 inputs and trained for one epoch on all 9,667 training images.
 
-The recognition command reuses the frozen ConvNeXt-Tiny backbone from Part A and trains a separate embedding projection for each experiment. Five labeled support images form each class prototype. Each episode uses five query images per class.
+| Validation metric | B0 baseline | B2 experiment |
+| --- | ---: | ---: |
+| Mean IoU | 70.55% | **85.43%** |
+| Pixel accuracy | 92.33% | **96.01%** |
+| Background IoU | 93.07% | 95.49% |
+| Bird IoU | 68.14% | 81.35% |
+| Cat IoU | 54.25% | 79.51% |
+| Dog IoU | 66.75% | 85.38% |
+
+The GUI selects the available checkpoint with the highest mean IoU. The published segmented few-shot checkpoints still use B0 foregrounds, matching their training inputs.
+
+The recognition command initializes ConvNeXt-Tiny from Part A and fine-tunes its final stage for each experiment. The default learning rates are `2e-5` for the upper backbone and `7.5e-4` for the projection MLP. The projection produces 256-dimensional unit vectors, and episodic training uses cosine logits scaled by 18. Five labeled support images form each class prototype, and each episode uses five query images per class. Use `--unfreeze-stages 2` to tune a second stage or `--train-episodes 1200` to run more episodes.
 
 | Experiment | Input | Episode size |
 | --- | --- | --- |
+| Bird species | Bird detector crop | 5-way, 5-shot |
 | Bird species | Predicted Bird foreground | 5-way, 5-shot |
 | Cat breeds | Original image and predicted Cat foreground in separate runs | 3-way, 5-shot |
 | Dog breeds | Original image and predicted Dog foreground in separate runs | 5-way, 5-shot |
 
-For segmented inputs, SegFormer determines which source RGB pixels to retain. The other pixels become black. The few-shot metrics separate **novel-subclass episodic accuracy** from **all-subclass accuracy**. Novel subclasses are held out from training the recognition projection, with support images drawn from the training split and query images drawn from validation. SegFormer is trained on parent-class masks from the training split, which can include images of those subclasses. All-subclass accuracy uses five saved support images per subclass and predicts against every subclass within the selected parent group.
+For detected inputs, the default is TorchVision's COCO-pretrained SSDLite detector. It takes the highest-scoring bird box and adds 10% padding on each side where space permits. Use `--detector-weights` with a local COCO-format SSDLite state dict or a custom SSDLite bundle with `model` and `classes` keys, such as classes `["Background", "Bird"]`. Adjust the minimum score with `--bird-score`. For segmented inputs, the selected SegFormer checkpoint determines which RGB pixels to retain, with the remainder set to black. Training, validation, and inference share this input preparation. Coverage and missed crops or masks are recorded in the metrics.
+
+The few-shot metrics separate **novel-subclass episodic accuracy** from **all-subclass accuracy**. Novel subclasses are held out from training the recognition encoder and projection. Episode support images come from the training split and queries come from validation. SegFormer is trained on parent-class masks from the training split, which can include images of those subclasses. All-subclass accuracy uses five saved support images per subclass and evaluates the available subclasses within the selected parent group.
+
+The table below records the earlier bundled linear-head run.
 
 | Experiment | Novel-subclass validation | All-subclass validation |
 | --- | ---: | ---: |
@@ -106,14 +122,23 @@ To use the saved models on one image, supply the image path. The segmentation co
 ```powershell
 .\.venv\Scripts\python.exe -m cv_project.segmentation --image .\sample.jpg
 .\.venv\Scripts\python.exe -m cv_project.few_shot --image .\sample.jpg --parent Bird --variant segmented
+.\.venv\Scripts\python.exe -m cv_project.few_shot --image .\sample.jpg --parent Bird --variant detected
 ```
+
+The detected command requires a checkpoint trained for `Bird/detected`. By default, full training writes `artifacts/convnext_few_shot_finetuned.pt` and `artifacts/few_shot_validation_finetuned.json`. The CLI and GUI load that checkpoint when available and use the bundled models for any missing variants. Use `--experiment Bird/detected` with explicit output paths to run an individual experiment.
+
+Both updated bird variants trained for 600 episodes and use `--nearest-support-weight 0.5`. This gives equal weight to the class prototype and the closest of its five labeled examples. Across 195 species, the detected variant reached 50.03% top-1 accuracy on 1,563 validation images with a detected bird. The B2-segmented variant reached 35.05% on 1,589 validation images with a bird mask. The GUI displays the two rankings separately. The detector weights are saved locally as `artifacts/bird_detector_ssdlite.pt`.
 
 | Path | Purpose |
 | --- | --- |
-| `artifacts/segformer_b0.pt` | Best SegFormer checkpoint |
+| `artifacts/segformer_b0.pt` | Original SegFormer-B0 checkpoint |
+| `artifacts/segformer_b2.pt` | SegFormer-B2 checkpoint produced by the updated training command |
 | `artifacts/segmentation_validation.json` | Pixel accuracy, mean IoU, per-class IoU, and training history |
 | `artifacts/segmentation_validation.log` | SegFormer training log |
 | `artifacts/segmentation_examples.png` | Original images, ground-truth masks, predicted masks, and predicted foregrounds |
+| `artifacts/segmentation_validation_b2.json` and `artifacts/segmentation_examples_b2.png` | B2 validation metrics and examples |
 | `artifacts/convnext_few_shot.pt` | Trained projections and five-shot prototypes |
+| `artifacts/convnext_few_shot_finetuned.pt` | Fine-tuned encoder stages, MLP projections, and five-shot prototypes |
+| `artifacts/few_shot_validation_finetuned.json` | Updated experiment settings, validation metrics, and input coverage |
 | `artifacts/few_shot_validation.json` | Novel-subclass episode metrics and all-subclass validation accuracy |
 | `artifacts/few_shot_validation.log` | Few-shot embedding extraction and episode training log |

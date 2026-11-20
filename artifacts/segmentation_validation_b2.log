@@ -1,0 +1,18 @@
+2026-11-20 21:01:41,310 | SegFormer-B2 | cpu | 160x160 | encoder training scope: last
+2026-11-20 21:01:41,311 | Whole-image letterboxing, paired horizontal flip and RGB jitter | CE smoothing 0.050 + 1.00 × Dice
+2026-11-20 21:01:43,501 | Epoch 1/1 | batch 1/605 | loss 2.2355
+2026-11-20 21:03:45,372 | Epoch 1/1 | batch 50/605 | loss 0.6602
+2026-11-20 21:07:28,032 | Epoch 1/1 | batch 100/605 | loss 0.5296
+2026-11-20 21:11:15,802 | Epoch 1/1 | batch 150/605 | loss 0.5915
+2026-11-20 21:15:12,208 | Epoch 1/1 | batch 200/605 | loss 0.4631
+2026-11-20 21:19:07,657 | Epoch 1/1 | batch 250/605 | loss 0.4813
+2026-11-20 21:22:21,759 | Epoch 1/1 | batch 300/605 | loss 0.5223
+2026-11-20 21:23:53,261 | Epoch 1/1 | batch 350/605 | loss 0.4425
+2026-11-20 21:25:27,708 | Epoch 1/1 | batch 400/605 | loss 0.4673
+2026-11-20 21:27:02,282 | Epoch 1/1 | batch 450/605 | loss 0.4317
+2026-11-20 21:29:08,557 | Epoch 1/1 | batch 500/605 | loss 0.5272
+2026-11-20 21:30:39,399 | Epoch 1/1 | batch 550/605 | loss 0.4120
+2026-11-20 21:32:12,482 | Epoch 1/1 | batch 600/605 | loss 0.4607
+2026-11-20 21:32:20,366 | Epoch 1/1 | batch 605/605 | loss 0.6287
+2026-11-20 21:34:03,505 | Epoch 1 | train loss 0.5487 | validation loss 0.4906 | pixel accuracy 96.01% | mIoU 85.43%
+2026-11-20 21:34:04,201 | Best checkpoint: epoch 1 | mIoU 85.43% | C:\CV_project\CV_Project\artifacts\segformer_b2.pt
