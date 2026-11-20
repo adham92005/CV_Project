@@ -10,13 +10,17 @@ From the project directory on Windows, use the local environment prepared for th
 .\.venv\Scripts\python.exe app.py
 ```
 
-To set up dependencies on Windows, run this from the project directory. The script creates `.venv` when needed and reuses it on later runs. Pip keeps installed packages that already satisfy the requirements.
+On Windows, create `.venv` once from the project directory if it does not already exist.
 
 ```powershell
-.\setup.ps1
+python -m venv .venv
 ```
 
-If you already have the environment and want to run pip directly, use `.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt`. The `-r` flag tells pip to read the package list from the file.
+Install the dependencies in that environment. You can rerun this command to reuse packages that already satisfy the requirements.
+
+```powershell
+.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
+```
 
 The GUI loads and initializes `artifacts/convnext_tiny.pt` in the background when it starts. This is inference setup. Training runs only when you explicitly run the training command below, which you need once if the checkpoint is missing or whenever you want to retrain.
 
