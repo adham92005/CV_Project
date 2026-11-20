@@ -8,6 +8,7 @@ from torchvision.models import ConvNeXt_Tiny_Weights, convnext_tiny
 from torchvision.transforms import CenterCrop, PILToTensor, Resize
 from torchvision.transforms.functional import normalize
 
+from .checkpoints import load_checkpoint
 from .data import ARTIFACTS, CLASSES, IMAGE_SIZE, load_rgb
 
 CHECKPOINT = ARTIFACTS / "convnext_tiny.pt"
@@ -25,7 +26,10 @@ class ImagePreprocessor:
         self.std = settings.std
 
     def load(self, path: Path) -> torch.Tensor:
-        return self.to_tensor(self.crop(self.resize(load_rgb(path))))
+        return self.transform(load_rgb(path))
+
+    def transform(self, image) -> torch.Tensor:
+        return self.to_tensor(self.crop(self.resize(image)))
 
     def normalize(self, batch: torch.Tensor, device: torch.device) -> torch.Tensor:
         pixels = batch.to(device=device, dtype=torch.float32, memory_format=torch.channels_last)
@@ -43,7 +47,7 @@ def build_model(pretrained: bool = False, weights_file: Path | None = None) -> n
 class AnimalClassifier:
     def __init__(self, checkpoint: Path = CHECKPOINT) -> None:
         self.device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
-        saved = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        saved = load_checkpoint(checkpoint)
         if tuple(saved["classes"]) != CLASSES:
             raise ValueError("Checkpoint labels do not match the project's Bird, Cat and Dog labels.")
         self.preprocess = ImagePreprocessor(saved["image_size"])
@@ -61,3 +65,9 @@ class AnimalClassifier:
         pixels = self.preprocess.load(path).unsqueeze(0)
         probabilities = self.model(self.preprocess.normalize(pixels, self.device)).softmax(1)[0]
         return dict(zip(CLASSES, probabilities.tolist()))
+
+    @torch.inference_mode()
+    def embed(self, image) -> torch.Tensor:
+        pixels = self.preprocess.transform(image).unsqueeze(0)
+        features = self.model.features(self.preprocess.normalize(pixels, self.device))
+        return self.model.classifier[:-1](self.model.avgpool(features))

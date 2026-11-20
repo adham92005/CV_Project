@@ -20,6 +20,8 @@ ACCENT_HOVER = "#B7ECD4"
 TRAIN_COLOR = "#90B7DB"
 WARNING = "#F4BD91"
 METRICS = ARTIFACTS / "validation.json"
+SEGMENTATION_METRICS = ARTIFACTS / "segmentation_validation.json"
+FEW_SHOT_METRICS = ARTIFACTS / "few_shot_validation.json"
 WINDOWS_IMAGE_PICKER = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -47,23 +49,32 @@ def label(parent, text, size=14, color=TEXT, weight="normal", **kwargs):
 class AnimalRecognitionApp(ctk.CTk):
     def __init__(self):
         super().__init__(fg_color=BACKGROUND)
-        self.title("Animal Recognition | Part A")
+        self.title("Animal Recognition")
         self.geometry("1100x790")
         self.minsize(980, 760)
         self.manifest = read_json(MANIFEST) if MANIFEST.exists() else None
         self.metrics = read_json(METRICS) if METRICS.exists() else None
+        self.recognition_stages = None
         self.picker_process = None
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.protocol("WM_DELETE_WINDOW", self.close)
 
         header = ctk.CTkFrame(self, fg_color="transparent")
-        header.pack(fill="x", padx=30, pady=(21, 13))
-        label(header, "COMPUTER VISION  /  PART A", 12, ACCENT, "bold").pack(anchor="w")
-        label(header, "Animal recognition", 35, weight="bold").pack(anchor="w")
-        label(header, "Bird, Cat and Dog classification with ConvNeXt-Tiny", 14, MUTED).pack(anchor="w")
+        header.pack(fill="x", padx=30, pady=(17, 5))
+        self.build_image_controls(header)
+        label(header, "Animal recognition", 32, weight="bold").pack(anchor="w")
+        label(header, "Classification, segmentation and few-shot recognition", 14, MUTED).pack(anchor="w")
 
-        body = ctk.CTkFrame(self, fg_color="transparent")
-        body.pack(fill="both", expand=True, padx=30, pady=(0, 26))
+        self.tabs = ctk.CTkTabview(
+            self, fg_color=BACKGROUND, corner_radius=12, anchor="nw",
+            text_color=TEXT, segmented_button_fg_color=SURFACE,
+            segmented_button_selected_color="#285345", segmented_button_selected_hover_color="#336553",
+            segmented_button_unselected_color=SURFACE, segmented_button_unselected_hover_color=LINE,
+        )
+        self.tabs.pack(fill="both", expand=True, padx=24, pady=(0, 18))
+        body = self.tabs.add("Classification")
+        segmentation = self.tabs.add("Segmentation")
+        few_shot = self.tabs.add("Few-shot")
         body.grid_columnconfigure((0, 1), weight=1, uniform="panels")
         body.grid_rowconfigure(0, weight=1)
         overview = ctk.CTkFrame(body, fg_color="transparent")
@@ -71,6 +82,8 @@ class AnimalRecognitionApp(ctk.CTk):
         self.build_dataset(overview)
         self.build_validation(overview)
         self.build_prediction(body)
+        self.build_segmentation(segmentation)
+        self.build_few_shot(few_shot)
         self.status.configure(text="Loading saved model…")
         self.set_buttons("disabled")
         # Let CustomTkinter finish setting up the Windows window before importing PyTorch.
@@ -178,14 +191,9 @@ class AnimalRecognitionApp(ctk.CTk):
             for x, y in points:
                 chart.create_oval(x - 2, y - 2, x + 2, y + 2, fill=color, outline="")
 
-    def build_prediction(self, parent):
-        panel = self.panel(parent)
-        panel.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
-        label(panel, "Classify an image", 20, weight="bold").pack(anchor="w", padx=19, pady=(11, 0))
-        label(panel, "Upload an image or try a validation example.", 13, MUTED).pack(anchor="w", padx=19)
-
-        buttons = ctk.CTkFrame(panel, fg_color="transparent")
-        buttons.pack(fill="x", padx=19, pady=(9, 10))
+    def build_image_controls(self, header):
+        buttons = ctk.CTkFrame(header, fg_color="transparent")
+        buttons.pack(side="right", pady=11)
         self.browse_button = ctk.CTkButton(
             buttons, text="Choose image", command=self.browse, width=116, height=32,
             fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color=INSET,
@@ -196,7 +204,7 @@ class AnimalRecognitionApp(ctk.CTk):
         if self.metrics:
             samples = {example["label"]: example for example in self.metrics["examples"]}
             for name in CLASSES:
-                if name in samples:
+                if name in samples and (DATASET / samples[name]["path"]).is_file():
                     button = ctk.CTkButton(
                         buttons, text=name, width=48, height=32, fg_color=INSET,
                         border_width=1, border_color=LINE, text_color=TEXT, hover_color=LINE,
@@ -204,8 +212,13 @@ class AnimalRecognitionApp(ctk.CTk):
                     )
                     button.pack(side="left", padx=(7, 0))
                     self.sample_buttons.append(button)
-        self.preview = label(panel, "Image preview", 14, MUTED, fg_color=INSET, corner_radius=10, height=275)
-        self.preview.pack(fill="x", padx=19)
+
+    def build_prediction(self, parent):
+        panel = self.panel(parent)
+        panel.grid(row=0, column=1, sticky="nsew", padx=(8, 0))
+        label(panel, "Parent class prediction", 20, weight="bold").pack(anchor="w", padx=19, pady=(11, 0))
+        self.preview = label(panel, "Choose an image to classify", 14, MUTED, fg_color=INSET, corner_radius=10, height=252)
+        self.preview.pack(fill="x", padx=19, pady=(8, 0))
         self.filename = label(panel, "", 12, MUTED, anchor="w", wraplength=380, justify="left")
         self.filename.pack(fill="x", padx=19, pady=(4, 0))
         self.prediction = label(panel, "", 25, ACCENT, "bold", anchor="w")
@@ -224,6 +237,108 @@ class AnimalRecognitionApp(ctk.CTk):
             self.scores[name] = (bar, value)
         self.status = label(panel, "", 12, MUTED, anchor="w", wraplength=380, justify="left")
         self.status.pack(fill="x", padx=19, pady=(0, 9))
+
+    def build_segmentation(self, parent):
+        panel = self.panel(parent)
+        panel.pack(fill="both", expand=True)
+        label(panel, "SegFormer-B0 validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
+        if SEGMENTATION_METRICS.is_file():
+            metrics = read_json(SEGMENTATION_METRICS)
+            best = metrics["best"]
+            summary = (f"{best['mean_iou']:.2%} mean IoU     ·     "
+                       f"{best['pixel_accuracy']:.2%} pixel accuracy     ·     "
+                       f"{metrics['validation_count']:,} validation images")
+            label(panel, summary, 17, ACCENT, "bold").pack(anchor="w", padx=20, pady=(4, 0))
+            values = "    ·    ".join(f"{name} {value:.2%}" for name, value in best["per_class_iou"].items()
+                                      if value is not None)
+            label(panel, f"Per-class IoU    {values}", 13, MUTED).pack(anchor="w", padx=20)
+
+        self.seg_status = label(panel, "Choose an image to see its predicted mask and foreground.", 13, MUTED,
+                                wraplength=830, justify="left")
+        self.seg_status.pack(anchor="w", padx=20, pady=(6, 0))
+        self.seg_images = ctk.CTkFrame(panel, fg_color="transparent")
+        self.seg_images.pack(fill="both", expand=True, padx=20, pady=(5, 15))
+        self.seg_example = label(self.seg_images, "", 14)
+        examples = ARTIFACTS / "segmentation_examples.png"
+        if examples.is_file():
+            preview = ImageOps.contain(load_rgb(examples), (600, 410))
+            self.seg_example.configure(image=ctk.CTkImage(light_image=preview, size=preview.size))
+            self.seg_example.pack()
+        self.seg_predictions = ctk.CTkFrame(self.seg_images, fg_color="transparent")
+        self.seg_predictions.grid_columnconfigure((0, 1), weight=1, uniform="mask")
+        self.seg_output = []
+        for index, title in enumerate(("Predicted mask", "Retained foreground")):
+            label(self.seg_predictions, title, 15, weight="bold").grid(row=0, column=index, sticky="w", padx=8)
+            tile = label(self.seg_predictions, "", fg_color=INSET, corner_radius=10, height=285)
+            tile.grid(row=1, column=index, sticky="ew", padx=8, pady=(5, 0))
+            self.seg_output.append(tile)
+        legend = ctk.CTkFrame(self.seg_predictions, fg_color="transparent")
+        legend.grid(row=2, column=0, columnspan=2, sticky="w", padx=8)
+        for name, color in zip(("Background", *CLASSES), (MUTED, "#6BD9A6", "#F1B469", "#82ACF1")):
+            label(legend, f"● {name}", 13, color).pack(side="left", padx=(0, 14))
+
+    def build_few_shot(self, parent):
+        panel = self.panel(parent)
+        panel.pack(fill="both", expand=True)
+        label(panel, "ConvNeXt-Tiny few-shot validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
+        if FEW_SHOT_METRICS.is_file():
+            metrics = read_json(FEW_SHOT_METRICS)
+            table = ctk.CTkFrame(panel, fg_color=INSET, corner_radius=10)
+            table.pack(fill="x", padx=20, pady=(7, 10))
+            table.grid_columnconfigure((0, 1, 2, 3), weight=1)
+            headings = ("Input", "Episode", "Novel-subclass accuracy", "All-subclass accuracy")
+            for column, title in enumerate(headings):
+                label(table, title, 13, MUTED, "bold").grid(row=0, column=column, sticky="w", padx=12, pady=(5, 0))
+            for index, row in enumerate(metrics["experiments"], start=1):
+                values = (f"{row['parent']} · {row['input']}", f"{row['ways']}-way, {row['shots']}-shot",
+                          f"{row['novel_validation_accuracy']:.2%}", f"{row['all_subclass_validation_accuracy']:.2%}")
+                for column, value in enumerate(values):
+                    label(table, value, 14, ACCENT if column == 2 else TEXT).grid(
+                        row=index, column=column, sticky="w", padx=12, pady=(0, 4)
+                    )
+        label(panel, "Subclass predictions", 19, weight="bold").pack(anchor="w", padx=20)
+        self.shot_status = label(panel, "Choose an image to see its nearest species or breed matches.", 13, MUTED,
+                                 wraplength=830, justify="left")
+        self.shot_status.pack(anchor="w", padx=20)
+        self.shot_predictions = ctk.CTkFrame(panel, fg_color="transparent")
+        self.shot_predictions.pack(fill="x", padx=20, pady=(6, 12))
+
+    def set_stage_status(self, text, color=MUTED):
+        self.seg_status.configure(text=text, text_color=color)
+        self.shot_status.configure(text=text, text_color=color)
+
+    def analyze(self, image, parent):
+        if self.recognition_stages is None:
+            from cv_project.inference import RecognitionStages
+
+            self.recognition_stages = RecognitionStages(self.model_future.result())
+        return self.recognition_stages.analyze(image, parent)
+
+    def show_analysis(self, future, parent):
+        if not future.done():
+            self.after(70, self.show_analysis, future, parent)
+            return
+        self.set_buttons("normal")
+        try:
+            mask, foreground, rankings = future.result()
+        except Exception as error:
+            self.set_stage_status(f"Could not run the later stages. {error}", WARNING)
+            return
+        self.seg_example.pack_forget()
+        self.seg_predictions.pack(fill="both", expand=True)
+        for widget, image in zip(self.seg_output, (mask, foreground)):
+            tile = ImageOps.contain(image, (420, 270))
+            widget.configure(image=ctk.CTkImage(light_image=tile, size=tile.size))
+        self.seg_status.configure(text=f"Retained class · {parent}")
+        self.shot_status.configure(text=f"Predicted parent · {parent}     ·     Scores show cosine similarity")
+        for variant, matches in rankings.items():
+            card = ctk.CTkFrame(self.shot_predictions, fg_color=INSET, corner_radius=10)
+            card.pack(side="left", fill="both", expand=True, padx=(0, 8))
+            label(card, f"{variant.title()} image", 15, ACCENT, "bold").pack(anchor="w", padx=13, pady=(5, 0))
+            if not matches:
+                label(card, f"No {parent.lower()} foreground found.", 13, MUTED).pack(anchor="w", padx=13)
+            for index, (name, score) in enumerate(matches, start=1):
+                label(card, f"{index}.  {name.replace('_', ' ')}   {score:.3f}", 14).pack(anchor="w", padx=13)
 
     def browse(self):
         if sys.platform != "win32":
@@ -264,7 +379,8 @@ class AnimalRecognitionApp(ctk.CTk):
 
     def classify(self, path, actual=None):
         try:
-            image = ImageOps.contain(load_rgb(path), (375, 262))
+            source = load_rgb(path)
+            image = ImageOps.contain(source, (375, 238))
         except (OSError, ValueError, Image.DecompressionBombError) as error:
             self.status.configure(text=f"Image could not be opened. {error}", text_color=WARNING)
             return
@@ -272,12 +388,16 @@ class AnimalRecognitionApp(ctk.CTk):
         self.filename.configure(text=path.name + (f" · Actual {actual}" if actual else ""))
         self.prediction.configure(text="Classifying…", text_color=ACCENT)
         self.status.configure(text="" if self.model_future.done() else "Loading saved model…", text_color=MUTED)
+        self.seg_predictions.pack_forget()
+        for card in self.shot_predictions.winfo_children():
+            card.destroy()
+        self.set_stage_status("Analyzing the selected image…")
         for bar, value in self.scores.values():
             bar.set(0)
             value.configure(text="—")
         self.set_buttons("disabled")
         future = self.executor.submit(self.predict, path)
-        self.after(70, self.show_prediction, future)
+        self.after(70, self.show_prediction, future, source)
 
     @staticmethod
     def load_classifier():
@@ -297,7 +417,7 @@ class AnimalRecognitionApp(ctk.CTk):
             return
         error = self.model_future.exception()
         if isinstance(error, FileNotFoundError):
-            self.status.configure(text="Saved model unavailable. Run python -m cv_project.train once.", text_color=WARNING)
+            self.status.configure(text=str(error), text_color=WARNING)
         elif error is not None:
             self.status.configure(text=f"Could not load the saved model. {error}", text_color=WARNING)
         else:
@@ -306,19 +426,17 @@ class AnimalRecognitionApp(ctk.CTk):
     def predict(self, path):
         return self.model_future.result().predict(path)
 
-    def show_prediction(self, future):
+    def show_prediction(self, future, image):
         if not future.done():
-            self.after(70, self.show_prediction, future)
+            self.after(70, self.show_prediction, future, image)
             return
-        self.set_buttons("normal")
         try:
             probabilities = future.result()
-        except FileNotFoundError:
-            self.prediction.configure(text="Model unavailable", text_color=WARNING)
-            self.status.configure(text="Run python -m cv_project.train to create a checkpoint.", text_color=WARNING)
         except Exception as error:
+            self.set_buttons("normal")
             self.prediction.configure(text="Classification failed", text_color=WARNING)
             self.status.configure(text=str(error), text_color=WARNING)
+            self.set_stage_status("Classification must complete before segmentation and recognition.", WARNING)
         else:
             winner = max(probabilities, key=probabilities.get)
             self.prediction.configure(text=f"Predicted {winner}")
@@ -326,6 +444,7 @@ class AnimalRecognitionApp(ctk.CTk):
                 bar, value = self.scores[name]
                 bar.set(probability)
                 value.configure(text=f"{probability:.1%}")
+            self.after(70, self.show_analysis, self.executor.submit(self.analyze, image, winner), winner)
 
     def close(self):
         if self.picker_process is not None:
