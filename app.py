@@ -21,7 +21,7 @@ ACCENT_HOVER = "#B7ECD4"
 TRAIN_COLOR = "#90B7DB"
 WARNING = "#F4BD91"
 METRICS = ARTIFACTS / "validation.json"
-FEW_SHOT_METRICS = ARTIFACTS / "few_shot_validation.json"
+FEW_SHOT_METRICS = ARTIFACTS / "vit_b14_few_shot_validation.json"
 WINDOWS_IMAGE_PICKER = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -287,10 +287,9 @@ class AnimalRecognitionApp(ctk.CTk):
     def build_few_shot(self, parent):
         panel = self.panel(parent)
         panel.pack(fill="both", expand=True)
-        label(panel, "ConvNeXt-Tiny few-shot validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
-        updated_metrics = ARTIFACTS / "few_shot_validation_finetuned.json"
+        label(panel, "ViT-B/14 few-shot validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
         runs = {}
-        for path in (FEW_SHOT_METRICS, updated_metrics):
+        for path in (FEW_SHOT_METRICS,):
             if path.is_file():
                 for row in read_json(path)["experiments"]:
                     runs[row["parent"], row["input"]] = row
