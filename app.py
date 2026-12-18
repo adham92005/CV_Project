@@ -1,14 +1,17 @@
 from pathlib import Path
 from concurrent.futures import ThreadPoolExecutor
+import queue
 import subprocess
 import sys
+import threading
+from time import perf_counter
 from tkinter import Canvas, filedialog
 
 import customtkinter as ctk
 from PIL import Image, ImageOps
 
-from cv_project.data import ARTIFACTS, CLASSES, DATASET, MANIFEST, SPLITS, load_rgb, read_json
-from cv_project.segmentation_results import best_segmentation, segmentation_paths
+from cv_project.data import (ARTIFACTS, CLASSES, DATASET, MANIFEST, SEGMENTATION_EXAMPLES, SEGMENTATION_METRICS, SPLITS,
+                             load_rgb, read_json)
 
 BACKGROUND = "#10171A"
 SURFACE = "#172125"
@@ -21,7 +24,9 @@ ACCENT_HOVER = "#B7ECD4"
 TRAIN_COLOR = "#90B7DB"
 WARNING = "#F4BD91"
 METRICS = ARTIFACTS / "validation.json"
-FEW_SHOT_METRICS = ARTIFACTS / "vit_b14_few_shot_validation.json"
+DETECTOR_METRICS = ARTIFACTS / "yolo_bird_validation.json"
+BIRD_METRICS = {"detected": ARTIFACTS / "bird_fewshot_detected.json", "segmented": ARTIFACTS / "bird_fewshot_segmented.json"}
+BREED_METRICS = {"original": ARTIFACTS / "breed_original.json", "segmented": ARTIFACTS / "breed_segmented.json"}
 WINDOWS_IMAGE_PICKER = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -39,6 +44,24 @@ try {
 }
 """
 
+WINDOWS_FOLDER_PICKER = r"""
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.Windows.Forms
+$picker = New-Object System.Windows.Forms.FolderBrowserDialog
+try {
+    $picker.Description = 'TITLE'
+    if ($picker.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
+        [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding
+        [Console]::Write($picker.SelectedPath)
+    }
+} finally {
+    $picker.Dispose()
+}
+"""
+VARIANT_TITLES = {("Bird", "detected"): "A · detector crop", ("Bird", "segmented"): "B · segmented bird",
+                  ("Cat", "original"): "A · original image", ("Cat", "segmented"): "B · segmented cat",
+                  ("Dog", "original"): "A · original image", ("Dog", "segmented"): "B · segmented dog"}
+
 
 def label(parent, text, size=14, color=TEXT, weight="normal", **kwargs):
     return ctk.CTkLabel(
@@ -54,8 +77,9 @@ class AnimalRecognitionApp(ctk.CTk):
         self.minsize(980, 760)
         self.manifest = read_json(MANIFEST) if MANIFEST.exists() else None
         self.metrics = read_json(METRICS) if METRICS.exists() else None
-        self.segmentation_checkpoint, self.segmentation_metrics, self.segmentation_examples = best_segmentation()
-        self.recognition_stages = None
+        self.segmentation_metrics, self.segmentation_examples = SEGMENTATION_METRICS, SEGMENTATION_EXAMPLES
+        self.recognition_stages = None          # segmenter + detector + recognition models, built once on first use
+        self.stages_lock = threading.Lock()
         self.picker_process = None
         self.executor = ThreadPoolExecutor(max_workers=1)
         self.protocol("WM_DELETE_WINDOW", self.close)
@@ -76,6 +100,8 @@ class AnimalRecognitionApp(ctk.CTk):
         body = self.tabs.add("Classification")
         segmentation = self.tabs.add("Segmentation")
         few_shot = self.tabs.add("Few-shot")
+        pipeline_test = self.tabs.add("Pipeline test")
+        individual_test = self.tabs.add("Individual test")
         body.grid_columnconfigure((0, 1), weight=1, uniform="panels")
         body.grid_rowconfigure(0, weight=1)
         overview = ctk.CTkFrame(body, fg_color="transparent")
@@ -85,6 +111,10 @@ class AnimalRecognitionApp(ctk.CTk):
         self.build_prediction(body)
         self.build_segmentation(segmentation)
         self.build_few_shot(few_shot)
+        self.individual_session = None
+        self.folder_process = None
+        self.build_pipeline_test(pipeline_test)
+        self.build_individual_test(individual_test)
         self.status.configure(text="Loading saved model…")
         self.set_buttons("disabled")
         # Let CustomTkinter finish setting up the Windows window before importing PyTorch.
@@ -143,6 +173,7 @@ class AnimalRecognitionApp(ctk.CTk):
         details = (
             f"{metrics['validation_correct']:,} of {metrics['validation_count']:,} correct"
             f"   ·   Epoch {metrics['best_epoch']} of {len(metrics['history'])}"
+            + (f"   ·   macro-F1 {metrics['macro_f1']:.3f}" if "macro_f1" in metrics else "")
         )
         label(panel, details, 13, MUTED).pack(anchor="w", padx=19)
         label(panel, "Confusion matrix", 14, weight="bold").pack(anchor="w", padx=19, pady=(10, 0))
@@ -254,11 +285,6 @@ class AnimalRecognitionApp(ctk.CTk):
             values = "    ·    ".join(f"{name} {value:.2%}" for name, value in best["per_class_iou"].items()
                                       if value is not None)
             label(panel, f"Per-class IoU    {values}", 13, MUTED).pack(anchor="w", padx=20)
-        comparisons = [read_json(path) for variant in ("b0", "b1", "b2")
-                       if (path := segmentation_paths(variant)[1]).is_file()]
-        if len(comparisons) > 1:
-            scores = "    ·    ".join(f"{run['model']} {run['best']['mean_iou']:.2%} mIoU" for run in comparisons)
-            label(panel, scores, 13, MUTED).pack(anchor="w", padx=20)
 
         self.seg_status = label(panel, "Choose an image to see its predicted mask and foreground.", 13, MUTED,
                                 wraplength=830, justify="left")
@@ -287,28 +313,25 @@ class AnimalRecognitionApp(ctk.CTk):
     def build_few_shot(self, parent):
         panel = self.panel(parent)
         panel.pack(fill="both", expand=True)
-        label(panel, "ViT-B/14 few-shot validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
-        runs = {}
-        for path in (FEW_SHOT_METRICS,):
-            if path.is_file():
-                for row in read_json(path)["experiments"]:
-                    runs[row["parent"], row["input"]] = row
-        if runs:
+        label(panel, "Fine-grained recognition validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
+        if DETECTOR_METRICS.is_file():
+            box = read_json(DETECTOR_METRICS)["validation"]
+            label(panel, f"Bird detector (YOLOv8)   mAP@0.5 {box['mAP50']:.1%}   ·   mAP@0.5:0.95 {box['mAP50_95']:.1%}",
+                  13, MUTED).pack(anchor="w", padx=20)
+        rows = self.recognition_rows()
+        if rows:
             table = ctk.CTkFrame(panel, fg_color=INSET, corner_radius=10)
             table.pack(fill="x", padx=20, pady=(7, 10))
             table.grid_columnconfigure((0, 1, 2, 3), weight=1)
-            headings = ("Input", "Episode", "Novel-subclass accuracy", "All-subclass accuracy")
-            for column, title in enumerate(headings):
+            for column, title in enumerate(("Model · input", "Main result", "More", "Training time")):
                 label(table, title, 13, MUTED, "bold").grid(row=0, column=column, sticky="w", padx=12, pady=(5, 0))
-            ordered = sorted(runs, key=lambda key: (CLASSES.index(key[0]), key[1]))
-            for index, key in enumerate(ordered, start=1):
-                row = runs[key]
-                values = (f"{row['parent']} · {row['input']}", f"{row['ways']}-way, {row['shots']}-shot",
-                          f"{row['novel_validation_accuracy']:.2%}", f"{row['all_subclass_validation_accuracy']:.2%}")
+            for index, values in enumerate(rows, start=1):
                 for column, value in enumerate(values):
-                    label(table, value, 14, ACCENT if column == 2 else TEXT).grid(
-                        row=index, column=column, sticky="w", padx=12, pady=(0, 4)
-                    )
+                    label(table, value, 13, ACCENT if column == 1 else TEXT).grid(
+                        row=index, column=column, sticky="w", padx=12, pady=(0, 4))
+        else:
+            label(panel, "Train the bird and breed models to see their validation results here.", 13, MUTED).pack(
+                anchor="w", padx=20, pady=(6, 0))
         label(panel, "Subclass predictions", 19, weight="bold").pack(anchor="w", padx=20)
         self.shot_status = label(panel, "Choose an image to see its nearest species or breed matches.", 13, MUTED,
                                  wraplength=830, justify="left")
@@ -316,16 +339,41 @@ class AnimalRecognitionApp(ctk.CTk):
         self.shot_predictions = ctk.CTkFrame(panel, fg_color="transparent")
         self.shot_predictions.pack(fill="x", padx=20, pady=(6, 12))
 
+    @staticmethod
+    def recognition_rows():
+        """Table rows from the bird (few-shot) and cat/dog (breed) validation metrics that exist."""
+        rows = []
+        for variant, path in BIRD_METRICS.items():
+            if path.is_file():
+                run = read_json(path)
+                one, five, every = (run["validation"][key] for key in ("novel_5way_1shot", "novel_5way_5shot", "all_species_5shot"))
+                rows.append((f"Bird · {variant}", f"unseen species 5-way 1-shot {one['mean']:.1%} ± {one['std']:.1%}",
+                             f"5-shot {five['mean']:.1%} ± {five['std']:.1%} · all species top-1/top-3 {every['top1']:.1%}/{every['top3']:.1%}",
+                             f"{run['training_seconds'] / 60:.1f} min"))
+        for variant, path in BREED_METRICS.items():
+            if path.is_file():
+                run = read_json(path)
+                known = run["validation_parent_known"]
+                rows.append((f"Cat/Dog · {variant}", f"accuracy {known['accuracy']:.1%} (parent known)",
+                             f"macro-F1 {known['macro_f1']:.3f} · 30-way {run['validation_30way']['accuracy']:.1%}",
+                             f"{run['training_seconds'] / 60:.1f} min"))
+        return rows
+
     def set_stage_status(self, text, color=MUTED):
         self.seg_status.configure(text=text, text_color=color)
         self.shot_status.configure(text=text, text_color=color)
 
     def analyze(self, image, parent):
-        if self.recognition_stages is None:
-            from cv_project.inference import RecognitionStages
+        return self.get_stages().analyze(image, parent)
 
-            self.recognition_stages = RecognitionStages(self.model_future.result(), self.segmentation_checkpoint)
-        return self.recognition_stages.analyze(image, parent)
+    def get_stages(self):
+        """The models behind the Segmentation, Few-shot and Pipeline tabs. One shared copy, built on first use."""
+        with self.stages_lock:
+            if self.recognition_stages is None:
+                from cv_project.inference import RecognitionStages
+
+                self.recognition_stages = RecognitionStages(self.model_future.result())
+            return self.recognition_stages
 
     def show_analysis(self, future, parent):
         if not future.done():
@@ -349,8 +397,7 @@ class AnimalRecognitionApp(ctk.CTk):
             card.pack(side="left", fill="both", expand=True, padx=(0, 8))
             title = f"{variant.title()} image"
             if variant == "segmented":
-                source = self.recognition_stages.recognizer.source_for(parent, variant)
-                title += f" · {source.segmenter.name}"
+                title += f" · {self.recognition_stages.segmenter.name}"
             label(card, title, 15, ACCENT, "bold").pack(anchor="w", padx=13, pady=(5, 0))
             if not matches:
                 message = "No bird detected." if variant == "detected" else f"No {parent.lower()} foreground found."
@@ -464,7 +511,312 @@ class AnimalRecognitionApp(ctk.CTk):
                 value.configure(text=f"{probability:.1%}")
             self.after(70, self.show_analysis, self.executor.submit(self.analyze, image, winner), winner)
 
+    # ------------------------------------------------------------------ shared helpers of the two test tabs
+    def pick_folder(self, title, done):
+        """Native folder dialog in its own process (same approach as the image picker); done(Path) on selection."""
+        if sys.platform != "win32":
+            selection = filedialog.askdirectory(parent=self, title=title)
+            if selection:
+                done(Path(selection))
+            return
+        if self.folder_process is not None:
+            return
+        script = WINDOWS_FOLDER_PICKER.replace("TITLE", title)
+        try:
+            self.folder_process = subprocess.Popen(
+                ["powershell.exe", "-NoProfile", "-STA", "-Command", script], stdout=subprocess.PIPE,
+                stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
+        except OSError as error:
+            self.status.configure(text=f"Could not open the folder picker. {error}", text_color=WARNING)
+            return
+        self.after(70, self.finish_pick_folder, done)
+
+    def finish_pick_folder(self, done):
+        if self.folder_process.poll() is None:
+            self.after(70, self.finish_pick_folder, done)
+            return
+        output, _ = self.folder_process.communicate()
+        self.folder_process = None
+        if output.strip():
+            done(Path(output.decode("utf-8").strip()))
+
+    def run_in_thread(self, work, handle):
+        """Runs work(post) on a background thread; handle(kind, payload) is called on the Tk thread for every
+        post((kind, payload)) message, then ("error", exception) if work failed, and finally ("done", None)."""
+        messages = queue.Queue()
+
+        def target():
+            try:
+                work(messages.put)
+            except Exception as error:
+                messages.put(("error", error))
+            messages.put(("done", None))
+
+        threading.Thread(target=target, daemon=True).start()
+        self.after(100, self.poll_thread, messages, handle)
+
+    def poll_thread(self, messages, handle):
+        try:
+            while True:
+                kind, payload = messages.get_nowait()
+                handle(kind, payload)
+                if kind == "done":
+                    return
+        except queue.Empty:
+            pass
+        self.after(100, self.poll_thread, messages, handle)
+
+    @staticmethod
+    def device():
+        import torch
+        return torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+    @staticmethod
+    def thumbnail(path, size):
+        """PIL thumbnail (made on the worker thread); CTkImage objects are created later on the Tk thread."""
+        return ImageOps.contain(load_rgb(path), size)
+
+    def show_tile(self, parent, image, caption):
+        tile = ctk.CTkFrame(parent, fg_color="transparent")
+        tile.pack(side="left", padx=(0, 10))
+        if image is None:
+            label(tile, "—", 13, MUTED, width=190, height=130).pack()
+        else:
+            ctk.CTkLabel(tile, text="", image=ctk.CTkImage(light_image=image, size=image.size)).pack()
+        label(tile, caption, 12, MUTED).pack()
+
+    # ------------------------------------------------------------------ tab: Pipeline test
+    def build_pipeline_test(self, parent):
+        self.pipe_input = self.pipe_output = None
+        bar = ctk.CTkFrame(parent, fg_color="transparent")
+        bar.pack(fill="x", pady=(2, 6))
+        button = dict(height=34, fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color="#0E2A21", font=("Segoe UI", 14, "bold"))
+        self.pipe_input_button = ctk.CTkButton(bar, text="Input folder…", width=130, command=self.choose_pipeline_input, **button)
+        self.pipe_input_button.pack(side="left")
+        self.pipe_output_button = ctk.CTkButton(bar, text="Output folder…", width=130, command=self.choose_pipeline_output, **button)
+        self.pipe_output_button.pack(side="left", padx=8)
+        self.pipe_run_button = ctk.CTkButton(bar, text="Run pipeline", width=130, command=self.run_pipeline_test, state="disabled", **button)
+        self.pipe_run_button.pack(side="left")
+        self.pipe_paths = label(bar, "Choose a folder of images. a.txt, a_detection.png and a_segmentation.png are saved next to each image unless you choose an output folder.",
+                                13, MUTED, wraplength=520, justify="left")
+        self.pipe_paths.pack(side="left", padx=14)
+        self.pipe_status = label(parent, "", 13, MUTED, wraplength=980, justify="left")
+        self.pipe_status.pack(anchor="w")
+        self.pipe_progress = ctk.CTkProgressBar(parent, progress_color=ACCENT, fg_color=LINE)
+        self.pipe_progress.set(0)
+        self.pipe_progress.pack(fill="x", pady=(2, 6))
+        self.pipe_results = ctk.CTkScrollableFrame(parent, fg_color=SURFACE, border_color=LINE, border_width=1, corner_radius=14)
+        self.pipe_results.pack(fill="both", expand=True)
+
+    def choose_pipeline_input(self):
+        self.pick_folder("Choose the folder with the images to test", self.set_pipeline_input)
+
+    def set_pipeline_input(self, folder):
+        self.pipe_input = folder
+        self.update_pipeline_paths()
+
+    def choose_pipeline_output(self):
+        self.pick_folder("Choose the output folder", self.set_pipeline_output)
+
+    def set_pipeline_output(self, folder):
+        self.pipe_output = folder
+        self.update_pipeline_paths()
+
+    def update_pipeline_paths(self):
+        self.pipe_paths.configure(text=f"Input: {self.pipe_input or '—'}\nOutput: {self.pipe_output or 'next to each image (default)'}")
+        self.pipe_run_button.configure(state="normal" if self.pipe_input else "disabled")
+
+    def run_pipeline_test(self):
+        input_folder, output_folder = self.pipe_input, self.pipe_output
+        for widget in self.pipe_results.winfo_children():
+            widget.destroy()
+        self.pipe_progress.set(0)
+        self.pipe_status.configure(text="Starting…", text_color=MUTED)
+        for button in (self.pipe_run_button, self.pipe_input_button, self.pipe_output_button):
+            button.configure(state="disabled")
+
+        def work(post):                                   # background thread: the same functions as the command line
+            from cv_project import test_pipeline as pipeline
+            from cv_project.inference import default_paths
+            files, _ = pipeline.find_images(input_folder)        # skips pictures written by earlier runs
+            if not files:
+                raise ValueError("No input images found in the folder.")
+            if output_folder:
+                output_folder.mkdir(parents=True, exist_ok=True)
+            post(("status", "Loading models…"))
+            pipeline.check_models(default_paths())          # clear message if a stage was not trained yet
+            stages = self.get_stages()
+            timer, stems, started = pipeline.Timer(), pipeline.output_stems(files, output_folder), perf_counter()
+            saved_in = set()
+            for number, path in enumerate(files, start=1):
+                post(("status", f"Processing {number}/{len(files)}: {path.name}"))
+                first, second, error, stem, notes = pipeline.run_one(path, stems[path], stages, timer, output_folder)
+                saved_in.add(stem.parent)
+                if notes:
+                    post(("status", " · ".join(notes)))
+                tiles = []
+                for source, caption in ((path, "original"), (stem.with_name(stem.name + "_detection.png"), "detection"),
+                                        (stem.with_name(stem.name + "_segmentation.png"), "segmentation")):
+                    try:
+                        tiles.append((self.thumbnail(source, (190, 130)) if source.is_file() else None, caption))
+                    except (OSError, ValueError):
+                        tiles.append((None, caption))
+                post(("image", (number, len(files), path.name, first, second, error, tiles)))
+            per_stage = " · ".join(f"{name[2:]} {1000 * sum(times) / len(times):.0f} ms" for name, times in sorted(timer.seconds.items()))
+            post(("summary", f"{len(files)} images, {perf_counter() - started:.1f}s ({per_stage}) · saved in {', '.join(sorted(map(str, saved_in)))}"))
+
+        def handle(kind, payload):
+            if kind == "status":
+                self.pipe_status.configure(text=payload, text_color=MUTED)
+            elif kind == "image":
+                number, total, name, first, second, error, tiles = payload
+                self.pipe_progress.set(number / total)
+                row = ctk.CTkFrame(self.pipe_results, fg_color=INSET, corner_radius=10)
+                row.pack(fill="x", padx=6, pady=4)
+                text = ctk.CTkFrame(row, fg_color="transparent", width=250)
+                text.pack(side="left", fill="y", padx=10, pady=6)
+                label(text, name, 14, ACCENT, "bold", wraplength=230, justify="left").pack(anchor="w")
+                label(text, first, 15, WARNING if error else TEXT, "bold").pack(anchor="w")
+                label(text, second, 13, WARNING if error else MUTED, wraplength=230, justify="left").pack(anchor="w")
+                images = ctk.CTkFrame(row, fg_color="transparent")
+                images.pack(side="left", pady=6)
+                for image, caption in tiles:
+                    self.show_tile(images, image, caption)
+            elif kind == "summary":
+                self.pipe_status.configure(text=f"Finished · {payload}", text_color=ACCENT)
+            elif kind == "error":
+                self.pipe_status.configure(text=f"Pipeline test stopped: {payload}", text_color=WARNING)
+            elif kind == "done":
+                for button in (self.pipe_input_button, self.pipe_output_button):
+                    button.configure(state="normal")
+                self.update_pipeline_paths()
+
+        self.run_in_thread(work, handle)
+
+    # ------------------------------------------------------------------ tab: Individual test
+    def build_individual_test(self, parent):
+        self.ind_folder = None
+        bar = ctk.CTkFrame(parent, fg_color="transparent")
+        bar.pack(fill="x", pady=(2, 6))
+        button = dict(height=34, fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color="#0E2A21", font=("Segoe UI", 14, "bold"))
+        self.ind_folder_button = ctk.CTkButton(bar, text="Folder…", width=110, command=self.choose_individual_folder, **button)
+        self.ind_folder_button.pack(side="left")
+        self.ind_run_button = ctk.CTkButton(bar, text="Run", width=80, command=self.run_individual_comparison, state="disabled", **button)
+        self.ind_run_button.pack(side="left", padx=8)
+        self.ind_entries = {}
+        self.ind_threshold_labels = []
+        for slot in ("first", "second"):
+            caption = label(bar, "Threshold", 13, MUTED)
+            caption.pack(side="left", padx=(8, 3))
+            entry = ctk.CTkEntry(bar, width=80, fg_color=INSET, border_color=LINE, text_color=TEXT, state="disabled")
+            entry.pack(side="left")
+            self.ind_entries[slot] = entry
+            self.ind_threshold_labels.append(caption)
+        self.ind_path = label(bar, "Folder with anchor.<ext> and candidate images named after their category.", 13, MUTED,
+                              wraplength=330, justify="left")
+        self.ind_path.pack(side="left", padx=12)
+        self.ind_status = label(parent, "", 13, MUTED, wraplength=980, justify="left")
+        self.ind_status.pack(anchor="w")
+        self.ind_results = ctk.CTkScrollableFrame(parent, fg_color=SURFACE, border_color=LINE, border_width=1, corner_radius=14)
+        self.ind_results.pack(fill="both", expand=True, pady=(4, 0))
+
+    def choose_individual_folder(self):
+        self.pick_folder("Choose the folder with anchor.* and the candidate images", self.load_individual_folder)
+
+    def load_individual_folder(self, folder):
+        self.ind_folder = folder
+        self.individual_session = None
+        self.ind_path.configure(text=str(folder))
+        for widget in self.ind_results.winfo_children():
+            widget.destroy()
+        self.ind_run_button.configure(state="disabled")
+        self.ind_folder_button.configure(state="disabled")
+        self.ind_status.configure(text="Classifying the anchor and loading the models…", text_color=MUTED)
+
+        def work(post):
+            from cv_project import test_individual as individual
+            from cv_project.inference import default_paths
+            session = individual.open_session(folder, default_paths(), self.device(), self.model_future.result())
+            post(("session", session))
+            post(("result", self.compare_in_thread(session, None)))
+
+        self.run_in_thread(work, self.handle_individual)
+
+    def run_individual_comparison(self):
+        session = self.individual_session
+        try:
+            thresholds = {variant: float(entry.get()) for variant, entry in zip(session["variants"], self.ind_entries.values())}
+        except ValueError:
+            self.ind_status.configure(text="The thresholds must be numbers.", text_color=WARNING)
+            return
+        self.ind_run_button.configure(state="disabled")
+        self.ind_folder_button.configure(state="disabled")
+        self.ind_status.configure(text="Comparing…", text_color=MUTED)
+        self.run_in_thread(lambda post: post(("result", self.compare_in_thread(session, thresholds))), self.handle_individual)
+
+    def compare_in_thread(self, session, thresholds):
+        from cv_project import test_individual as individual
+        result = individual.compare(session, thresholds)
+        self.ind_saved_to = individual.write_results(result, self.ind_folder)
+        previews = {"anchor": self.thumbnail(session["anchor_path"], (230, 170))}
+        for path in session["candidates"]:
+            previews[individual.display_name(path)] = self.thumbnail(path, (110, 85))
+        return result, previews
+
+    def handle_individual(self, kind, payload):
+        if kind == "session":
+            self.individual_session = payload
+            for caption, entry, (variant, calibrated) in zip(self.ind_threshold_labels, self.ind_entries.values(),
+                                                              payload["thresholds"].items()):
+                caption.configure(text=f"Threshold {VARIANT_TITLES.get((payload['parent'], variant), variant)[0]}")
+                entry.configure(state="normal")
+                entry.delete(0, "end")
+                entry.insert(0, f"{calibrated:.6f}")           # defaults to the calibrated value
+        elif kind == "result":
+            self.show_individual_result(*payload)
+        elif kind == "error":
+            self.ind_status.configure(text=f"Individual test stopped: {payload}", text_color=WARNING)
+        elif kind == "done":
+            self.ind_folder_button.configure(state="normal")
+            if self.individual_session is not None:
+                self.ind_run_button.configure(state="normal")
+
+    def show_individual_result(self, result, previews):
+        parent = result["parent"]
+        for widget in self.ind_results.winfo_children():
+            widget.destroy()
+        self.ind_status.configure(
+            text=f"Anchor {result['anchor']} · Stage-1 parent class {parent} ({result['confidence']:.1%}) · "
+                 f"saved to {self.ind_saved_to}", text_color=MUTED)
+        top = ctk.CTkFrame(self.ind_results, fg_color="transparent")
+        top.pack(fill="x", padx=8, pady=6)
+        anchor = previews.pop("anchor")
+        self.show_tile(top, anchor, "anchor")
+        candidates = ctk.CTkFrame(top, fg_color="transparent")
+        candidates.pack(side="left")
+        for name, image in previews.items():
+            self.show_tile(candidates, image, name)
+        for variant, entry in result["variants"].items():
+            card = ctk.CTkFrame(self.ind_results, fg_color=INSET, corner_radius=10)
+            card.pack(fill="x", padx=8, pady=5)
+            label(card, VARIANT_TITLES.get((parent, variant), variant), 16, ACCENT, "bold").pack(anchor="w", padx=13, pady=(6, 0))
+            label(card, entry["description"] + (f"\nNote: {entry['note']}" if entry["note"] else ""), 12, MUTED,
+                  wraplength=930, justify="left").pack(anchor="w", padx=13)
+            if entry["message"]:
+                label(card, entry["message"], 13, WARNING, wraplength=930, justify="left").pack(anchor="w", padx=13, pady=(0, 6))
+                continue
+            for rank, (name, score) in enumerate(entry["ranking"], start=1):
+                label(card, f"{rank}.  {name}  ·  cosine similarity {score:.4f}", 14,
+                      TEXT if rank > 1 else ACCENT).pack(anchor="w", padx=13)
+            for name in entry["skipped"]:
+                label(card, f"-   {name}  (could not be prepared for this variant)", 13, MUTED).pack(anchor="w", padx=13)
+            answer = entry["answer"]
+            label(card, f"Answer: {answer}   ({entry['detail']})", 15, WARNING if answer == "no match" else ACCENT,
+                  "bold", wraplength=930, justify="left").pack(anchor="w", padx=13, pady=(4, 8))
+
     def close(self):
+        if self.folder_process is not None:
+            self.folder_process.terminate()
         if self.picker_process is not None:
             self.picker_process.terminate()
         self.executor.shutdown(wait=False, cancel_futures=True)

@@ -1,35 +1,55 @@
 {
   "model": "ConvNeXt-Tiny",
-  "training": "ImageNet-pretrained frozen backbone with a trained linear head",
+  "pretrained": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 (ImageNet-1K)",
+  "training": "full fine-tuning (backbone unfrozen)",
   "classes": [
     "Bird",
     "Cat",
     "Dog"
   ],
-  "device": "cpu",
-  "image_size": 128,
+  "device": "cuda",
+  "image_size": 224,
   "seed": 42,
-  "split_counts": {
-    "train": {
-      "Bird": 6406,
-      "Cat": 960,
-      "Dog": 2301
+  "config": {
+    "seed": 42,
+    "epochs": 12,
+    "warmup_epochs": 1,
+    "batch_size": 32,
+    "accum_steps": 1,
+    "lr_backbone": 0.0001,
+    "lr_head": 0.001,
+    "weight_decay": 0.05,
+    "label_smoothing": 0.1,
+    "workers": 4,
+    "image_size": 224
+  },
+  "train_count": 9667,
+  "validation_count": 2417,
+  "selection_metric": "validation macro-F1",
+  "best_epoch": 1,
+  "validation_accuracy": 1.0,
+  "validation_correct": 2417,
+  "macro_f1": 1.0,
+  "per_class": {
+    "Bird": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1593
     },
-    "validation": {
-      "Bird": 1593,
-      "Cat": 240,
-      "Dog": 584
+    "Cat": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 240
     },
-    "test": {
-      "Bird": 3431,
-      "Dog": 1234,
-      "Cat": 514
+    "Dog": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 584
     }
   },
-  "best_epoch": 5,
-  "validation_accuracy": 0.9991725279271825,
-  "validation_correct": 2415,
-  "validation_count": 2417,
   "confusion_matrix": [
     [
       1593,
@@ -38,8 +58,8 @@
     ],
     [
       0,
-      238,
-      2
+      240,
+      0
     ],
     [
       0,
@@ -47,114 +67,213 @@
       584
     ]
   ],
+  "class_counts_before": {
+    "Bird": 6406,
+    "Cat": 960,
+    "Dog": 2301
+  },
+  "class_counts_after_sampler": {
+    "Dog": 3257,
+    "Bird": 3207,
+    "Cat": 3203
+  },
   "examples": [
     {
       "path": "Birds/images/Nighthawk/Nighthawk_0068_82368.jpg",
       "label": "Bird",
       "subclass": "Nighthawk",
       "prediction": "Bird",
-      "confidence": 0.9999773502349854
+      "confidence": 0.9501691460609436
+    },
+    {
+      "path": "Birds/images/Laysan_Albatross/Laysan_Albatross_0044_784.jpg",
+      "label": "Bird",
+      "subclass": "Laysan_Albatross",
+      "prediction": "Bird",
+      "confidence": 0.9217287302017212
+    },
+    {
+      "path": "Birds/images/Yellow_throated_Vireo/Yellow_Throated_Vireo_0011_794986.jpg",
+      "label": "Bird",
+      "subclass": "Yellow_throated_Vireo",
+      "prediction": "Bird",
+      "confidence": 0.9336391687393188
+    },
+    {
+      "path": "Birds/images/Pigeon_Guillemot/Pigeon_Guillemot_0013_40253.jpg",
+      "label": "Bird",
+      "subclass": "Pigeon_Guillemot",
+      "prediction": "Bird",
+      "confidence": 0.9470024108886719
     },
     {
       "path": "Cats/images/Russian_Blue/Russian_Blue_88.jpg",
       "label": "Cat",
       "subclass": "Russian_Blue",
       "prediction": "Cat",
-      "confidence": 0.9997820258140564
+      "confidence": 0.9064792394638062
+    },
+    {
+      "path": "Cats/images/Birman/Birman_180.jpg",
+      "label": "Cat",
+      "subclass": "Birman",
+      "prediction": "Cat",
+      "confidence": 0.8404458165168762
+    },
+    {
+      "path": "Cats/images/Bombay/Bombay_46.jpg",
+      "label": "Cat",
+      "subclass": "Bombay",
+      "prediction": "Cat",
+      "confidence": 0.9348610043525696
+    },
+    {
+      "path": "Cats/images/Sphynx/Sphynx_53.jpg",
+      "label": "Cat",
+      "subclass": "Sphynx",
+      "prediction": "Cat",
+      "confidence": 0.9349820017814636
     },
     {
       "path": "Dogs/images/havanese/havanese_18.jpg",
       "label": "Dog",
       "subclass": "havanese",
       "prediction": "Dog",
-      "confidence": 0.9986244440078735
+      "confidence": 0.9444505572319031
+    },
+    {
+      "path": "Dogs/images/chihuahua/chihuahua_148.jpg",
+      "label": "Dog",
+      "subclass": "chihuahua",
+      "prediction": "Dog",
+      "confidence": 0.9562379717826843
+    },
+    {
+      "path": "Dogs/images/english_cocker_spaniel/english_cocker_spaniel_98.jpg",
+      "label": "Dog",
+      "subclass": "english_cocker_spaniel",
+      "prediction": "Dog",
+      "confidence": 0.9346559047698975
+    },
+    {
+      "path": "Dogs/images/pomeranian/pomeranian_43.jpg",
+      "label": "Dog",
+      "subclass": "pomeranian",
+      "prediction": "Dog",
+      "confidence": 0.9459401965141296
     }
   ],
   "history": [
     {
       "epoch": 1,
-      "train_loss": 0.1838271552832664,
-      "train_accuracy": 0.9539671045826006,
-      "validation_loss": 0.02614942379295826,
-      "validation_accuracy": 0.9979313015937805
+      "train_loss": 0.41874686978905407,
+      "train_accuracy": 0.941432119205298,
+      "validation_loss": 0.06493300199508667,
+      "validation_accuracy": 1.0,
+      "validation_macro_f1": 1.0,
+      "seconds": 102.2
     },
     {
       "epoch": 2,
-      "train_loss": 0.019155415093996965,
-      "train_accuracy": 0.9981379952415433,
-      "validation_loss": 0.015559123829007149,
-      "validation_accuracy": 0.9979313015937805
+      "train_loss": 0.2985310877198415,
+      "train_accuracy": 0.9976200331125827,
+      "validation_loss": 0.06507537513971329,
+      "validation_accuracy": 0.9995862639635912,
+      "validation_macro_f1": 0.9990189617782033,
+      "seconds": 51.4
     },
     {
       "epoch": 3,
-      "train_loss": 0.012326409515782264,
-      "train_accuracy": 0.9987586634943623,
-      "validation_loss": 0.012064511887729168,
-      "validation_accuracy": 0.9987587928771973
+      "train_loss": 0.2955929776098554,
+      "train_accuracy": 0.9989652317880795,
+      "validation_loss": 0.06419671326875687,
+      "validation_accuracy": 0.9991725279271825,
+      "validation_macro_f1": 0.9980354992907294,
+      "seconds": 50.9
     },
     {
       "epoch": 4,
-      "train_loss": 0.009057788611808296,
-      "train_accuracy": 0.999275887038378,
-      "validation_loss": 0.010020715184509754,
-      "validation_accuracy": 0.9991725087165833
+      "train_loss": 0.29524833289597996,
+      "train_accuracy": 0.9984478476821192,
+      "validation_loss": 0.06558623164892197,
+      "validation_accuracy": 1.0,
+      "validation_macro_f1": 1.0,
+      "seconds": 52.3
     },
     {
       "epoch": 5,
-      "train_loss": 0.006999944009564473,
-      "train_accuracy": 0.9994827764559843,
-      "validation_loss": 0.008651266805827618,
-      "validation_accuracy": 0.9991725087165833
+      "train_loss": 0.29400817793331396,
+      "train_accuracy": 0.9987582781456954,
+      "validation_loss": 0.065823994576931,
+      "validation_accuracy": 0.9995862639635912,
+      "validation_macro_f1": 0.9990189617782033,
+      "seconds": 53.0
     },
     {
       "epoch": 6,
-      "train_loss": 0.005553859433459236,
-      "train_accuracy": 0.9995862211647875,
-      "validation_loss": 0.007708886172622442,
-      "validation_accuracy": 0.9983450770378113
+      "train_loss": 0.29341988630642163,
+      "train_accuracy": 0.9993791390728477,
+      "validation_loss": 0.06634510308504105,
+      "validation_accuracy": 0.9995862639635912,
+      "validation_macro_f1": 0.9990213666306212,
+      "seconds": 53.7
     },
     {
       "epoch": 7,
-      "train_loss": 0.004583083961072863,
-      "train_accuracy": 0.9997931105823937,
-      "validation_loss": 0.007092084735631943,
-      "validation_accuracy": 0.9987587928771973
+      "train_loss": 0.29355386610062706,
+      "train_accuracy": 0.9988617549668874,
+      "validation_loss": 0.06867749243974686,
+      "validation_accuracy": 0.9987587918907737,
+      "validation_macro_f1": 0.997253194089008,
+      "seconds": 52.4
     },
     {
       "epoch": 8,
-      "train_loss": 0.0038209652170358554,
-      "train_accuracy": 1.0,
-      "validation_loss": 0.006523114629089832,
-      "validation_accuracy": 0.9987587928771973
+      "train_loss": 0.292740691872622,
+      "train_accuracy": 0.9993791390728477,
+      "validation_loss": 0.06773094087839127,
+      "validation_accuracy": 0.9987587918907737,
+      "validation_macro_f1": 0.9970640998918635,
+      "seconds": 50.4
     },
     {
       "epoch": 9,
-      "train_loss": 0.003248610695818439,
-      "train_accuracy": 1.0,
-      "validation_loss": 0.0061045484617352486,
-      "validation_accuracy": 0.9987587928771973
+      "train_loss": 0.29221045516974087,
+      "train_accuracy": 0.9997930463576159,
+      "validation_loss": 0.06726133823394775,
+      "validation_accuracy": 0.9995862639635912,
+      "validation_macro_f1": 0.9990189617782033,
+      "seconds": 50.3
     },
     {
       "epoch": 10,
-      "train_loss": 0.0028230919881004255,
-      "train_accuracy": 1.0,
-      "validation_loss": 0.005779259372502565,
-      "validation_accuracy": 0.9987587928771973
+      "train_loss": 0.2919425153179674,
+      "train_accuracy": 0.9996895695364238,
+      "validation_loss": 0.06661245971918106,
+      "validation_accuracy": 0.9995862639635912,
+      "validation_macro_f1": 0.9990189617782033,
+      "seconds": 50.6
     },
     {
       "epoch": 11,
-      "train_loss": 0.0024913411956436348,
-      "train_accuracy": 1.0,
-      "validation_loss": 0.005447849631309509,
-      "validation_accuracy": 0.9987587928771973
+      "train_loss": 0.2917342450445061,
+      "train_accuracy": 0.999896523178808,
+      "validation_loss": 0.06664501875638962,
+      "validation_accuracy": 0.9995862639635912,
+      "validation_macro_f1": 0.9990213666306212,
+      "seconds": 50.1
     },
     {
       "epoch": 12,
-      "train_loss": 0.002203835140698115,
-      "train_accuracy": 1.0,
-      "validation_loss": 0.005236793775111437,
-      "validation_accuracy": 0.9987587928771973
+      "train_loss": 0.2916310073326755,
+      "train_accuracy": 0.999896523178808,
+      "validation_loss": 0.06667348742485046,
+      "validation_accuracy": 0.9995862639635912,
+      "validation_macro_f1": 0.9990213666306212,
+      "seconds": 50.0
     }
   ],
-  "training_seconds": 164.2
+  "training_seconds": 667.2,
+  "inference_ms_per_image": 1.66,
+  "inference_note": "validation pass time per image, includes image loading + preprocessing"
 }

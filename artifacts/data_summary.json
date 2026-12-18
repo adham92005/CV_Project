@@ -1,0 +1,1212 @@
+{
+  "files_on_disk": {
+    "Bird": 11431,
+    "Cat": 1714,
+    "Dog": 4119,
+    "total": 17264
+  },
+  "usable_images": 17263,
+  "excluded": {
+    "total": 1,
+    "duplicates": 1,
+    "corrupt": 0,
+    "files": [
+      {
+        "path": "Birds/images/Pigeon_Guillemot/Pigeon_Guillemot_0081_40339.jpg",
+        "duplicate_of": "Birds/images/Pigeon_Guillemot/Pigeon_Guillemot_0018_40195.jpg"
+      }
+    ]
+  },
+  "images_per_class_per_split": {
+    "train": {
+      "Bird": 6406,
+      "Cat": 960,
+      "Dog": 2301
+    },
+    "validation": {
+      "Bird": 1593,
+      "Cat": 240,
+      "Dog": 584
+    },
+    "test": {
+      "Bird": 3431,
+      "Cat": 514,
+      "Dog": 1234
+    }
+  },
+  "images_per_subclass_per_split": {
+    "Bird": {
+      "Green_tailed_Towhee": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Least_Auklet": {
+        "train": 22,
+        "validation": 6,
+        "test": 12
+      },
+      "Field_Sparrow": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Henslow_Sparrow": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Black_throated_Blue_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Purple_Finch": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Red_headed_Woodpecker": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Bay_breasted_Warbler": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "California_Gull": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Bohemian_Waxwing": {
+        "train": 34,
+        "validation": 8,
+        "test": 17
+      },
+      "American_Crow": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Belted_Kingfisher": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Western_Wood_Pewee": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Seaside_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Carolina_Wren": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Cactus_Wren": {
+        "train": 34,
+        "validation": 8,
+        "test": 17
+      },
+      "Chuck_will_Widow": {
+        "train": 31,
+        "validation": 8,
+        "test": 17
+      },
+      "Cedar_Waxwing": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Yellow_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Winter_Wren": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Magnolia_Warbler": {
+        "train": 34,
+        "validation": 8,
+        "test": 17
+      },
+      "Vermilion_Flycatcher": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Blue_headed_Vireo": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Palm_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Red_cockaded_Woodpecker": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Bank_Swallow": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Pileated_Woodpecker": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Rose_breasted_Grosbeak": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Cape_Glossy_Starling": {
+        "train": 33,
+        "validation": 9,
+        "test": 17
+      },
+      "Tree_Sparrow": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Gray_crowned_Rosy_Finch": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Cerulean_Warbler": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Nashville_Warbler": {
+        "train": 33,
+        "validation": 9,
+        "test": 17
+      },
+      "Florida_Jay": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Hooded_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Black_throated_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Song_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "American_Redstart": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Horned_Grebe": {
+        "train": 34,
+        "validation": 8,
+        "test": 17
+      },
+      "Pied_billed_Grebe": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Evening_Grosbeak": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Bobolink": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Gadwall": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Tree_Swallow": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Long_tailed_Jaeger": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Orange_crowned_Warbler": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Nighthawk": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Acadian_Flycatcher": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Western_Meadowlark": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Chipping_Sparrow": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Green_Jay": {
+        "train": 31,
+        "validation": 8,
+        "test": 17
+      },
+      "Tropical_Kingbird": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Ovenbird": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Blue_Grosbeak": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Scissor_tailed_Flycatcher": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Artic_Tern": {
+        "train": 32,
+        "validation": 8,
+        "test": 17
+      },
+      "Vesper_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Brewer_Blackbird": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Black_billed_Cuckoo": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Painted_Bunting": {
+        "train": 32,
+        "validation": 8,
+        "test": 17
+      },
+      "Mourning_Warbler": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Tennessee_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Rusty_Blackbird": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "White_eyed_Vireo": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Red_winged_Blackbird": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "European_Goldfinch": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Ringed_Kingfisher": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Kentucky_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Fox_Sparrow": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "White_breasted_Nuthatch": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Hooded_Merganser": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "White_breasted_Kingfisher": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Fish_Crow": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Brandt_Cormorant": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Pine_Warbler": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Western_Gull": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Brown_Pelican": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Pelagic_Cormorant": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "House_Wren": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Glaucous_winged_Gull": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Red_faced_Cormorant": {
+        "train": 30,
+        "validation": 7,
+        "test": 15
+      },
+      "Sage_Thrasher": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Cape_May_Warbler": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Gray_Catbird": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Horned_Lark": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Scarlet_Tanager": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Shiny_Cowbird": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Bronzed_Cowbird": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Grasshopper_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Mallard": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Yellow_headed_Blackbird": {
+        "train": 31,
+        "validation": 8,
+        "test": 17
+      },
+      "Elegant_Tern": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Swainson_Warbler": {
+        "train": 31,
+        "validation": 8,
+        "test": 17
+      },
+      "Pomarine_Jaeger": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Le_Conte_Sparrow": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Scott_Oriole": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Whip_poor_Will": {
+        "train": 27,
+        "validation": 7,
+        "test": 14
+      },
+      "Red_breasted_Merganser": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Mockingbird": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Brown_Thrasher": {
+        "train": 34,
+        "validation": 8,
+        "test": 17
+      },
+      "White_Pelican": {
+        "train": 28,
+        "validation": 7,
+        "test": 15
+      },
+      "Great_Grey_Shrike": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "White_throated_Sparrow": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Pigeon_Guillemot": {
+        "train": 32,
+        "validation": 8,
+        "test": 17
+      },
+      "Herring_Gull": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Golden_winged_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Gray_Kingbird": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Wilson_Warbler": {
+        "train": 33,
+        "validation": 9,
+        "test": 17
+      },
+      "Anna_Hummingbird": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Sayornis": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Spotted_Catbird": {
+        "train": 26,
+        "validation": 6,
+        "test": 13
+      },
+      "Northern_Fulmar": {
+        "train": 34,
+        "validation": 8,
+        "test": 17
+      },
+      "Rhinoceros_Auklet": {
+        "train": 27,
+        "validation": 7,
+        "test": 14
+      },
+      "Cliff_Swallow": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "American_Goldfinch": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Crested_Auklet": {
+        "train": 24,
+        "validation": 6,
+        "test": 13
+      },
+      "Heermann_Gull": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Northern_Flicker": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Common_Raven": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Forsters_Tern": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Prairie_Warbler": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Ivory_Gull": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Least_Tern": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Yellow_bellied_Flycatcher": {
+        "train": 33,
+        "validation": 9,
+        "test": 17
+      },
+      "Frigatebird": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Blue_Jay": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Cardinal": {
+        "train": 32,
+        "validation": 8,
+        "test": 17
+      },
+      "Laysan_Albatross": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Clark_Nutcracker": {
+        "train": 33,
+        "validation": 9,
+        "test": 17
+      },
+      "Downy_Woodpecker": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Marsh_Wren": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Warbling_Vireo": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Ring_billed_Gull": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Indigo_Bunting": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Caspian_Tern": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Orchard_Oriole": {
+        "train": 34,
+        "validation": 8,
+        "test": 17
+      },
+      "White_necked_Raven": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Mangrove_Cuckoo": {
+        "train": 30,
+        "validation": 7,
+        "test": 16
+      },
+      "Groove_billed_Ani": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Western_Grebe": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Geococcyx": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Baird_Sparrow": {
+        "train": 28,
+        "validation": 7,
+        "test": 14
+      },
+      "Pine_Grosbeak": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Lazuli_Bunting": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Brown_Creeper": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Brewer_Sparrow": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Eared_Grebe": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Red_legged_Kittiwake": {
+        "train": 30,
+        "validation": 7,
+        "test": 16
+      },
+      "Yellow_breasted_Chat": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Chestnut_sided_Warbler": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Prothonotary_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Baltimore_Oriole": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Northern_Waterthrush": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Common_Tern": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Savannah_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Loggerhead_Shrike": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "American_Three_toed_Woodpecker": {
+        "train": 28,
+        "validation": 7,
+        "test": 15
+      },
+      "Louisiana_Waterthrush": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Lincoln_Sparrow": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Least_Flycatcher": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Hooded_Oriole": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Yellow_billed_Cuckoo": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Barn_Swallow": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Black_capped_Vireo": {
+        "train": 29,
+        "validation": 7,
+        "test": 15
+      },
+      "Pied_Kingfisher": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Black_Tern": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Bewick_Wren": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Blue_winged_Warbler": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "House_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Parakeet_Auklet": {
+        "train": 30,
+        "validation": 7,
+        "test": 15
+      },
+      "Myrtle_Warbler": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Slaty_backed_Gull": {
+        "train": 28,
+        "validation": 7,
+        "test": 15
+      },
+      "Boat_tailed_Grackle": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Harris_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Great_Crested_Flycatcher": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Red_bellied_Woodpecker": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Green_Violetear": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Rock_Wren": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Black_and_white_Warbler": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      },
+      "Common_Yellowthroat": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Olive_sided_Flycatcher": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Black_footed_Albatross": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Sooty_Albatross": {
+        "train": 32,
+        "validation": 8,
+        "test": 17
+      },
+      "Canada_Warbler": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Eastern_Towhee": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "White_crowned_Sparrow": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Dark_eyed_Junco": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Ruby_throated_Hummingbird": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Yellow_throated_Vireo": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Clay_colored_Sparrow": {
+        "train": 33,
+        "validation": 8,
+        "test": 17
+      },
+      "Red_eyed_Vireo": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "American_Pipit": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Horned_Puffin": {
+        "train": 33,
+        "validation": 8,
+        "test": 18
+      },
+      "Green_Kingfisher": {
+        "train": 34,
+        "validation": 8,
+        "test": 18
+      },
+      "Pacific_Loon": {
+        "train": 33,
+        "validation": 9,
+        "test": 18
+      }
+    },
+    "Cat": {
+      "Sphynx": {
+        "train": 108,
+        "validation": 27,
+        "test": 58
+      },
+      "British_Shorthair": {
+        "train": 108,
+        "validation": 27,
+        "test": 58
+      },
+      "Birman": {
+        "train": 108,
+        "validation": 27,
+        "test": 58
+      },
+      "Maine_Coon": {
+        "train": 109,
+        "validation": 27,
+        "test": 58
+      },
+      "Egyptian_Mau": {
+        "train": 102,
+        "validation": 26,
+        "test": 55
+      },
+      "Russian_Blue": {
+        "train": 109,
+        "validation": 27,
+        "test": 58
+      },
+      "Ragdoll": {
+        "train": 109,
+        "validation": 27,
+        "test": 58
+      },
+      "Bombay": {
+        "train": 99,
+        "validation": 25,
+        "test": 53
+      },
+      "Persian": {
+        "train": 108,
+        "validation": 27,
+        "test": 58
+      }
+    },
+    "Dog": {
+      "havanese": {
+        "train": 111,
+        "validation": 28,
+        "test": 59
+      },
+      "saint_bernard": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "japanese_chin": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "staffordshire_bull_terrier": {
+        "train": 104,
+        "validation": 26,
+        "test": 56
+      },
+      "pug": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "american_pit_bull_terrier": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "yorkshire_terrier": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "pomeranian": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "shiba_inu": {
+        "train": 111,
+        "validation": 28,
+        "test": 59
+      },
+      "english_cocker_spaniel": {
+        "train": 109,
+        "validation": 27,
+        "test": 58
+      },
+      "beagle": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "leonberger": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "chihuahua": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "newfoundland": {
+        "train": 108,
+        "validation": 27,
+        "test": 58
+      },
+      "miniature_pinscher": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "samoyed": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "basset_hound": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "scottish_terrier": {
+        "train": 109,
+        "validation": 28,
+        "test": 59
+      },
+      "great_pyrenees": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "american_bulldog": {
+        "train": 110,
+        "validation": 28,
+        "test": 59
+      },
+      "keeshond": {
+        "train": 109,
+        "validation": 28,
+        "test": 59
+      }
+    }
+  },
+  "image_size_after_exif": {
+    "width": {
+      "min": 114,
+      "median": 500,
+      "max": 3264
+    },
+    "height": {
+      "min": 103,
+      "median": 375,
+      "max": 2606
+    }
+  },
+  "exif_rotated_images": 939,
+  "rotated_masks_aligned": true,
+  "mask_check": {
+    "pixel_values_found": [
+      0,
+      255
+    ],
+    "threshold": 128,
+    "size_mismatch": 0,
+    "empty_masks": 13,
+    "empty_masks_per_class": {
+      "Dog": 8,
+      "Cat": 5
+    },
+    "ignore_index_used_for_padding": 255,
+    "class_ids": {
+      "Background": 0,
+      "Bird": 1,
+      "Cat": 2,
+      "Dog": 3
+    }
+  },
+  "bbox_check": {
+    "bird_images": 11430,
+    "ok": 11430,
+    "format": "x1 y1 x2 y2, pixels, xyxy, one box per image",
+    "rotated_images_box_fits": {
+      "both": 938
+    }
+  }
+}

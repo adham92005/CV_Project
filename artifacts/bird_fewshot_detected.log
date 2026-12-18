@@ -1,0 +1,44 @@
+2026-12-18 10:55:09,780 | Variant detected (YOLO bird crops) | 156 base + 39 novel species | config {'seed': 42, 'epochs': 25, 'classes_per_batch': 8, 'images_per_class': 4, 'margin': 0.3, 'embedding_dim': 256, 'lr_backbone': 0.0001, 'lr_head': 0.001, 'weight_decay': 0.05, 'warmup_epochs': 1, 'novel_fraction': 0.2, 'ways': 5, 'queries': 5, 'val_episodes': 200, 'final_episodes': 1000, 'prototype_shots': 5, 'workers': 4}
+2026-12-18 10:55:09,782 | Pretrained weights: torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 (ImageNet-1K) | prepared with C:\Semester7\CV_project\CV_Project\artifacts\yolo_bird.pt
+2026-12-18 10:55:09,829 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 10:55:09,843 | Preparing 7999 detected images (cached as PNG in C:\Semester7\CV_project\CV_Project\artifacts\fewshot_cache\detected)
+2026-12-18 10:55:12,067 |   prepared 16/7999
+2026-12-18 10:55:56,048 |   prepared 816/7999
+2026-12-18 10:56:40,192 |   prepared 1616/7999
+2026-12-18 10:57:22,200 |   prepared 2416/7999
+2026-12-18 10:57:50,575 |   prepared 3216/7999
+2026-12-18 10:58:13,449 |   prepared 4016/7999
+2026-12-18 10:58:32,494 |   prepared 4816/7999
+2026-12-18 10:59:12,521 |   prepared 5616/7999
+2026-12-18 10:59:52,427 |   prepared 6416/7999
+2026-12-18 11:00:12,147 |   prepared 7216/7999
+2026-12-18 11:00:30,464 | Coverage (images where detector/segmenter found a bird): {'train': {'rows': 6406, 'prepared': 6405, 'missed': 1}, 'validation': {'rows': 1593, 'prepared': 1590, 'missed': 3}}
+2026-12-18 11:01:52,543 | Epoch 00 (no fine-tuning, pretrained ConvNeXt features) | novel 5-way 1-shot 79.66% 5-shot 93.60%
+2026-12-18 11:04:42,178 | Epoch 01/25 | train triplet loss 0.2586 (violating 84%) | novel val 5-way 1-shot 91.46% 5-shot 97.32% | 170s
+2026-12-18 11:06:25,018 | Epoch 02/25 | train triplet loss 0.1636 (violating 64%) | novel val 5-way 1-shot 90.88% 5-shot 97.04% | 103s
+2026-12-18 11:08:08,306 | Epoch 03/25 | train triplet loss 0.1270 (violating 53%) | novel val 5-way 1-shot 91.22% 5-shot 97.12% | 103s
+2026-12-18 11:09:48,513 | Epoch 04/25 | train triplet loss 0.0965 (violating 44%) | novel val 5-way 1-shot 92.68% 5-shot 97.70% | 100s
+2026-12-18 11:11:28,336 | Epoch 05/25 | train triplet loss 0.0730 (violating 34%) | novel val 5-way 1-shot 92.28% 5-shot 97.66% | 100s
+2026-12-18 11:13:08,735 | Epoch 06/25 | train triplet loss 0.0686 (violating 33%) | novel val 5-way 1-shot 92.22% 5-shot 97.00% | 100s
+2026-12-18 11:14:48,473 | Epoch 07/25 | train triplet loss 0.0527 (violating 28%) | novel val 5-way 1-shot 91.74% 5-shot 97.42% | 100s
+2026-12-18 11:16:29,665 | Epoch 08/25 | train triplet loss 0.0468 (violating 23%) | novel val 5-way 1-shot 91.68% 5-shot 97.02% | 101s
+2026-12-18 11:18:09,738 | Epoch 09/25 | train triplet loss 0.0450 (violating 23%) | novel val 5-way 1-shot 91.80% 5-shot 96.86% | 100s
+2026-12-18 11:19:48,868 | Epoch 10/25 | train triplet loss 0.0396 (violating 20%) | novel val 5-way 1-shot 91.48% 5-shot 96.72% | 99s
+2026-12-18 11:21:40,808 | Epoch 11/25 | train triplet loss 0.0316 (violating 16%) | novel val 5-way 1-shot 91.40% 5-shot 96.44% | 112s
+2026-12-18 11:23:19,960 | Epoch 12/25 | train triplet loss 0.0328 (violating 16%) | novel val 5-way 1-shot 92.04% 5-shot 96.96% | 99s
+2026-12-18 11:24:59,277 | Epoch 13/25 | train triplet loss 0.0319 (violating 16%) | novel val 5-way 1-shot 91.74% 5-shot 97.08% | 99s
+2026-12-18 11:26:38,665 | Epoch 14/25 | train triplet loss 0.0247 (violating 13%) | novel val 5-way 1-shot 91.96% 5-shot 97.42% | 99s
+2026-12-18 11:28:18,086 | Epoch 15/25 | train triplet loss 0.0263 (violating 14%) | novel val 5-way 1-shot 92.00% 5-shot 97.28% | 99s
+2026-12-18 11:29:57,431 | Epoch 16/25 | train triplet loss 0.0181 (violating 11%) | novel val 5-way 1-shot 91.88% 5-shot 97.82% | 99s
+2026-12-18 11:31:36,816 | Epoch 17/25 | train triplet loss 0.0163 (violating 10%) | novel val 5-way 1-shot 91.62% 5-shot 97.40% | 99s
+2026-12-18 11:33:15,919 | Epoch 18/25 | train triplet loss 0.0183 (violating 10%) | novel val 5-way 1-shot 91.74% 5-shot 97.46% | 99s
+2026-12-18 11:34:55,148 | Epoch 19/25 | train triplet loss 0.0167 (violating 10%) | novel val 5-way 1-shot 91.62% 5-shot 97.40% | 99s
+2026-12-18 11:36:34,936 | Epoch 20/25 | train triplet loss 0.0143 (violating 8%) | novel val 5-way 1-shot 91.74% 5-shot 97.28% | 100s
+2026-12-18 11:38:14,431 | Epoch 21/25 | train triplet loss 0.0146 (violating 8%) | novel val 5-way 1-shot 91.98% 5-shot 97.24% | 100s
+2026-12-18 11:39:53,781 | Epoch 22/25 | train triplet loss 0.0158 (violating 8%) | novel val 5-way 1-shot 91.90% 5-shot 97.32% | 99s
+2026-12-18 11:41:34,277 | Epoch 23/25 | train triplet loss 0.0157 (violating 8%) | novel val 5-way 1-shot 92.04% 5-shot 97.26% | 100s
+2026-12-18 11:43:35,139 | Epoch 24/25 | train triplet loss 0.0149 (violating 8%) | novel val 5-way 1-shot 92.16% 5-shot 97.32% | 121s
+2026-12-18 11:45:14,714 | Epoch 25/25 | train triplet loss 0.0141 (violating 8%) | novel val 5-way 1-shot 92.16% 5-shot 97.34% | 100s
+2026-12-18 11:45:14,719 | Peak GPU memory: 2.42 GiB
+2026-12-18 11:45:14,763 | Final evaluation with the best epoch (16)
+2026-12-18 11:48:22,677 | Novel 5-way 1-shot 92.95% +- 8.40 | 5-shot 97.07% +- 4.85 (baseline 5-shot 93.58%) | threshold 0.694 | training 2602.2s

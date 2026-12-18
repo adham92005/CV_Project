@@ -1,0 +1,3 @@
+2026-12-18 07:15:36,752 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 07:16:30,197 | TEST | accuracy 100.00% | macro-F1 1.0000 | C:\Semester7\CV_project\CV_Project\artifacts\validation_test.json
+2026-12-18 07:16:31,104 | Total wall time 54.9s

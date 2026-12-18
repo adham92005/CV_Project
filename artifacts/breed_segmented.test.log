@@ -1,0 +1,7 @@
+2026-12-18 16:12:06,198 | Preparing 1748 breed_segmented images (cached as PNG in C:\Semester7\CV_project\CV_Project\artifacts\breed_cache\breed_segmented)
+2026-12-18 16:12:09,650 |   prepared 16/1748
+2026-12-18 16:12:30,052 |   prepared 816/1748
+2026-12-18 16:12:51,001 |   prepared 1616/1748
+2026-12-18 16:12:54,891 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 16:13:38,086 | TEST | 30-way accuracy 95.36% macro-F1 0.9538 | parent known: accuracy 95.36% macro-F1 0.9538
+2026-12-18 16:13:39,150 | Total wall time 93.1s

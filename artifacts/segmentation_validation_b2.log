@@ -1,18 +1,26 @@
-2026-11-20 21:01:41,310 | SegFormer-B2 | cpu | 160x160 | encoder training scope: last
-2026-11-20 21:01:41,311 | Whole-image letterboxing, paired horizontal flip and RGB jitter | CE smoothing 0.050 + 1.00 × Dice
-2026-11-20 21:01:43,501 | Epoch 1/1 | batch 1/605 | loss 2.2355
-2026-11-20 21:03:45,372 | Epoch 1/1 | batch 50/605 | loss 0.6602
-2026-11-20 21:07:28,032 | Epoch 1/1 | batch 100/605 | loss 0.5296
-2026-11-20 21:11:15,802 | Epoch 1/1 | batch 150/605 | loss 0.5915
-2026-11-20 21:15:12,208 | Epoch 1/1 | batch 200/605 | loss 0.4631
-2026-11-20 21:19:07,657 | Epoch 1/1 | batch 250/605 | loss 0.4813
-2026-11-20 21:22:21,759 | Epoch 1/1 | batch 300/605 | loss 0.5223
-2026-11-20 21:23:53,261 | Epoch 1/1 | batch 350/605 | loss 0.4425
-2026-11-20 21:25:27,708 | Epoch 1/1 | batch 400/605 | loss 0.4673
-2026-11-20 21:27:02,282 | Epoch 1/1 | batch 450/605 | loss 0.4317
-2026-11-20 21:29:08,557 | Epoch 1/1 | batch 500/605 | loss 0.5272
-2026-11-20 21:30:39,399 | Epoch 1/1 | batch 550/605 | loss 0.4120
-2026-11-20 21:32:12,482 | Epoch 1/1 | batch 600/605 | loss 0.4607
-2026-11-20 21:32:20,366 | Epoch 1/1 | batch 605/605 | loss 0.6287
-2026-11-20 21:34:03,505 | Epoch 1 | train loss 0.5487 | validation loss 0.4906 | pixel accuracy 96.01% | mIoU 85.43%
-2026-11-20 21:34:04,201 | Best checkpoint: epoch 1 | mIoU 85.43% | C:\CV_project\CV_Project\artifacts\segformer_b2.pt
+2026-12-18 07:19:24,997 | SegFormer-B2 | pretrained: nvidia/segformer-b2-finetuned-ade-512-512
+2026-12-18 07:19:24,997 | Config: {'seed': 42, 'epochs': 20, 'image_size': 320, 'batch_size': 8, 'accum_steps': 1, 'lr_encoder': 6e-05, 'lr_decoder': 0.0006, 'weight_decay': 0.01, 'warmup_epochs': 1, 'label_smoothing': 0.05, 'dice_weight': 1.0, 'freeze_encoder': False, 'workers': 4} | train 9667, validation 2417 images
+2026-12-18 07:19:25,017 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 07:19:26,291 | Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+2026-12-18 07:26:26,721 | Epoch 01/20 | train loss 0.6675 | val loss 0.1828 | pixel acc 97.48% | mIoU 90.81% | {'Background': 0.97, 'Bird': 0.887, 'Cat': 0.87, 'Dog': 0.906} | 420s
+2026-12-18 07:32:12,412 | Epoch 02/20 | train loss 0.3835 | val loss 0.2091 | pixel acc 97.36% | mIoU 88.91% | {'Background': 0.974, 'Bird': 0.898, 'Cat': 0.815, 'Dog': 0.87} | 346s
+2026-12-18 07:37:56,563 | Epoch 03/20 | train loss 0.3707 | val loss 0.1663 | pixel acc 97.83% | mIoU 92.32% | {'Background': 0.973, 'Bird': 0.897, 'Cat': 0.907, 'Dog': 0.916} | 344s
+2026-12-18 07:43:34,742 | Epoch 04/20 | train loss 0.3548 | val loss 0.1467 | pixel acc 97.91% | mIoU 92.83% | {'Background': 0.974, 'Bird': 0.897, 'Cat': 0.922, 'Dog': 0.921} | 338s
+2026-12-18 07:49:12,553 | Epoch 05/20 | train loss 0.3546 | val loss 0.1575 | pixel acc 98.08% | mIoU 93.36% | {'Background': 0.976, 'Bird': 0.906, 'Cat': 0.924, 'Dog': 0.928} | 338s
+2026-12-18 07:54:49,878 | Epoch 06/20 | train loss 0.3510 | val loss 0.1486 | pixel acc 97.92% | mIoU 92.71% | {'Background': 0.974, 'Bird': 0.899, 'Cat': 0.915, 'Dog': 0.92} | 337s
+2026-12-18 08:00:27,455 | Epoch 07/20 | train loss 0.3440 | val loss 0.1441 | pixel acc 98.01% | mIoU 93.08% | {'Background': 0.975, 'Bird': 0.906, 'Cat': 0.915, 'Dog': 0.928} | 338s
+2026-12-18 08:06:04,792 | Epoch 08/20 | train loss 0.3368 | val loss 0.1463 | pixel acc 98.01% | mIoU 93.11% | {'Background': 0.975, 'Bird': 0.905, 'Cat': 0.917, 'Dog': 0.927} | 337s
+2026-12-18 08:11:42,187 | Epoch 09/20 | train loss 0.3360 | val loss 0.1399 | pixel acc 98.06% | mIoU 93.25% | {'Background': 0.975, 'Bird': 0.908, 'Cat': 0.918, 'Dog': 0.929} | 337s
+2026-12-18 08:17:20,382 | Epoch 10/20 | train loss 0.3313 | val loss 0.1384 | pixel acc 98.11% | mIoU 93.41% | {'Background': 0.976, 'Bird': 0.91, 'Cat': 0.923, 'Dog': 0.927} | 338s
+2026-12-18 08:22:58,024 | Epoch 11/20 | train loss 0.3265 | val loss 0.1373 | pixel acc 98.13% | mIoU 93.53% | {'Background': 0.976, 'Bird': 0.911, 'Cat': 0.925, 'Dog': 0.929} | 338s
+2026-12-18 08:28:35,439 | Epoch 12/20 | train loss 0.3250 | val loss 0.1383 | pixel acc 98.14% | mIoU 93.56% | {'Background': 0.977, 'Bird': 0.911, 'Cat': 0.925, 'Dog': 0.929} | 337s
+2026-12-18 08:34:14,361 | Epoch 13/20 | train loss 0.3228 | val loss 0.1349 | pixel acc 98.14% | mIoU 93.55% | {'Background': 0.976, 'Bird': 0.913, 'Cat': 0.923, 'Dog': 0.929} | 339s
+2026-12-18 08:39:52,268 | Epoch 14/20 | train loss 0.3203 | val loss 0.1397 | pixel acc 98.19% | mIoU 93.72% | {'Background': 0.977, 'Bird': 0.916, 'Cat': 0.927, 'Dog': 0.929} | 338s
+2026-12-18 08:45:31,069 | Epoch 15/20 | train loss 0.3183 | val loss 0.1345 | pixel acc 98.22% | mIoU 93.78% | {'Background': 0.977, 'Bird': 0.917, 'Cat': 0.927, 'Dog': 0.931} | 339s
+2026-12-18 08:51:10,170 | Epoch 16/20 | train loss 0.3168 | val loss 0.1374 | pixel acc 98.19% | mIoU 93.72% | {'Background': 0.977, 'Bird': 0.914, 'Cat': 0.927, 'Dog': 0.931} | 339s
+2026-12-18 08:56:48,131 | Epoch 17/20 | train loss 0.3155 | val loss 0.1351 | pixel acc 98.20% | mIoU 93.76% | {'Background': 0.977, 'Bird': 0.916, 'Cat': 0.927, 'Dog': 0.931} | 338s
+2026-12-18 09:02:25,798 | Epoch 18/20 | train loss 0.3152 | val loss 0.1340 | pixel acc 98.21% | mIoU 93.77% | {'Background': 0.977, 'Bird': 0.916, 'Cat': 0.926, 'Dog': 0.931} | 338s
+2026-12-18 09:08:04,015 | Epoch 19/20 | train loss 0.3138 | val loss 0.1353 | pixel acc 98.21% | mIoU 93.77% | {'Background': 0.977, 'Bird': 0.916, 'Cat': 0.926, 'Dog': 0.931} | 338s
+2026-12-18 09:13:43,612 | Epoch 20/20 | train loss 0.3140 | val loss 0.1356 | pixel acc 98.21% | mIoU 93.77% | {'Background': 0.977, 'Bird': 0.916, 'Cat': 0.926, 'Dog': 0.931} | 340s
+2026-12-18 09:13:43,613 | Peak GPU memory: 3.02 GiB
+2026-12-18 09:13:46,152 | Best epoch 15 | mIoU 93.78% | training 6856.8s | inference 30.8 ms/img | C:\Semester7\CV_project\CV_Project\artifacts\segformer_b2.pt

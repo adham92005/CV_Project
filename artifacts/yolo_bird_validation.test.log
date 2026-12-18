@@ -1,0 +1,4 @@
+2026-12-18 16:30:10,857 | YOLO data | train bird rows 6406 | used 6406 | dropped 0 {}
+2026-12-18 16:30:26,598 | YOLO data | val   bird rows 1593 | used 1593 | dropped 0 {}
+2026-12-18 16:31:02,357 | YOLO data | test  bird rows 3431 | used 3431 | dropped 0 {}
+2026-12-18 16:32:20,927 | TEST | P 0.991 R 0.990 mAP50 0.9896 mAP50-95 0.9063

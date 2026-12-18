@@ -1,20 +1,63 @@
-"""Run the later stages using the parent class already predicted by the GUI."""
+"""Everything after Stage 1, shared by the GUI, test_pipeline.py and test_individual.py."""
+from argparse import Namespace
+from pathlib import Path
 
-from .few_shot import INPUTS, SubclassRecognizer
-from .segmentation import CHECKPOINT as B0_CHECKPOINT, COLORS, AnimalSegmenter, foreground_image
+from .breed import BreedClassifier, default_checkpoint as breed_checkpoint, segmented_input as segmented_breed_input
+from .classifier import CHECKPOINT as CLASSIFIER_CHECKPOINT
+from .data import SEGMENTER_CHECKPOINT
+from .detection import WEIGHTS as DETECTOR_WEIGHTS, BirdDetector
+from .few_shot import BirdRecognizer, default_checkpoint as bird_checkpoint, detected_input_from_box, segmented_input
+from .segmentation import COLORS, AnimalSegmenter, foreground_image
+
+
+def default_paths() -> Namespace:
+    """Where each trained model lives by default (the GUI and both test scripts start from these)."""
+    return Namespace(classifier=CLASSIFIER_CHECKPOINT, segmenter=SEGMENTER_CHECKPOINT, detector=DETECTOR_WEIGHTS,
+                     bird_a=bird_checkpoint("detected"), bird_b=bird_checkpoint("segmented"),
+                     breed_a=breed_checkpoint("original"), breed_b=breed_checkpoint("segmented"))
+
+
+def variant_inputs(image, parent: str, mask, found=None) -> dict:
+    """The image each model variant sees (None = it could not be prepared).
+    Bird: A = detector crop (`found` is the detector's ((x1, y1, x2, y2), score) or None), B = segmented bird.
+    Cat/Dog: A = the original image, B = the segmented animal. Training used exactly these inputs."""
+    if parent == "Bird":
+        return {"detected": None if found is None else detected_input_from_box(image, found[0]),
+                "segmented": segmented_input(image, mask)}
+    return {"original": image, "segmented": segmented_breed_input(image, mask, parent)}
 
 
 class RecognitionStages:
-    def __init__(self, classifier, segmentation_checkpoint=B0_CHECKPOINT):
-        self.segmenter = AnimalSegmenter(segmentation_checkpoint, classifier.device)
-        self.recognizer = SubclassRecognizer(classifier.device, classifier=classifier)
-        if self.recognizer.segmenter_path.resolve() == segmentation_checkpoint.resolve():
-            self.recognizer.segmenter = self.segmenter
+    """Segmenter, bird detector and the trained recognition models. Models whose checkpoint is missing are skipped."""
 
-    def analyze(self, image, parent):
+    def __init__(self, classifier, paths: Namespace | None = None) -> None:
+        paths = paths or default_paths()
+        self.classifier, self.device, self.paths = classifier, classifier.device, paths
+        self.segmenter = AnimalSegmenter(paths.segmenter, self.device)
+        self._detector = None                                   # YOLO is only loaded when a bird needs it
+        self.recognizers = {variant: BirdRecognizer(path, self.device)       # bird model A ("detected") and B
+                            for variant, path in (("detected", paths.bird_a), ("segmented", paths.bird_b)) if Path(path).is_file()}
+        self.breeds = {variant: BreedClassifier(path, self.device)           # cat/dog model A ("original") and B
+                       for variant, path in (("original", paths.breed_a), ("segmented", paths.breed_b)) if Path(path).is_file()}
+
+    @property
+    def detector(self) -> BirdDetector:
+        self._detector = self._detector or BirdDetector(self.device, self.paths.detector)
+        return self._detector
+
+    def analyze(self, image, parent: str):
+        """(colour mask, foreground of the parent class, {variant: ranked (name, score) list}) for the GUI."""
         mask = self.segmenter.predict(image)
+        found = self.detector.detect(image) if parent == "Bird" and "detected" in self.recognizers else None
+        inputs = variant_inputs(image, parent, mask, found)
+        models = self.recognizers if parent == "Bird" else self.breeds
+        rankings = {}
+        for variant, model in models.items():
+            prepared = inputs[variant]
+            if prepared is None:
+                rankings[variant] = []
+            else:
+                rankings[variant] = model.rank(prepared) if parent == "Bird" else model.predict(prepared, parent)
         foreground = foreground_image(image, mask, parent)
-        rankings = {variant: self.recognizer.predict(image, parent, variant) for variant in INPUTS[parent]
-                    if self.recognizer.source_for(parent, variant) is not None}
         mask.putpalette(COLORS.flatten().tolist())
         return mask.convert("RGB"), foreground, rankings

@@ -1,130 +1,124 @@
 # Fine-grained animal recognition
 
-Choose an image in the desktop GUI to run all three trained stages. **Classification** shows the parent class, **Segmentation** shows the SegFormer mask and retained foreground, and **Few-shot** shows the closest species or breed matches. Each tab also shows its validation results. The Bird, Cat, and Dog example buttons appear when the local dataset contains the corresponding validation images.
+Pipeline: (1) parent classifier Bird / Cat / Dog, (2) SegFormer-B2 segmentation (background, bird, cat, dog), (3) YOLOv8 bird detector, (4) bird species recognition with a one/few-shot embedding model, trained twice (A: detected crop, B: segmented bird on black), (5) cat/dog breed classifier, trained twice (A: original image, B: segmented animal on black). Every model is trained by us (fine-tuned from the pretrained weights named in its metrics JSON and log). The desktop GUI (`app.py`) runs the stages on one image and shows their validation results.
 
-## Open the GUI
-
-From the project directory on Windows, launch the app with your virtual environment.
-
-```powershell
-.\.venv\Scripts\python.exe app.py
-```
-
-On Windows, create `.venv` once from the project directory if it does not already exist.
+## Setup (Windows)
 
 ```powershell
 python -m venv .venv
-```
-
-Install the dependencies in that environment. You can rerun this command to reuse packages that already satisfy the requirements.
-
-```powershell
-.\.venv\Scripts\python.exe -m pip install -r .\requirements.txt
-```
-
-The repository includes all three saved models in `artifacts/bundled/`. A fresh clone can run inference after installing the dependencies. The app loads the weights from disk, and you can choose a local image without the training dataset. Training commands save new checkpoints under `artifacts/`, which take precedence over the bundled versions.
-
-The SegFormer checkpoint uses NVIDIA's pretrained SegFormer-B0 weights and is distributed for non-commercial research and evaluation under the included [NVIDIA license](artifacts/bundled/LICENSE-SegFormer.txt). The ConvNeXt checkpoint includes the TorchVision backbone and is stored with lossless compression. See the included [TorchVision license](artifacts/bundled/LICENSE-TorchVision.txt).
-
-## Reproduce Part A
-
-```powershell
-.\.venv\Scripts\python.exe -m cv_project.data
-.\.venv\Scripts\python.exe -m cv_project.train --image-size 128
-```
-
-The first training run downloads the official ImageNet-1K weights for ConvNeXt-Tiny. In this workspace, you can use the already downloaded file by adding `--weights-file .work/weights/convnext_tiny-983f1562.pth`. Training selects CUDA when the installed PyTorch build can use it and otherwise uses the CPU.
-
-The dataset scan decodes images and checks for byte-identical copies before splitting. It uses images under `Birds/images`, `Cats/images`, and `Dogs/images`. Seed 42 makes the split reproducible, with stratification by subclass for this dataset. The pipeline reserves 30% for testing, then splits the other 70% into 80% training and 20% validation.
-
-| Split | Bird | Cat | Dog | Total | Share of usable images |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| Training | 6,406 | 960 | 2,301 | 9,667 | 56% |
-| Validation | 1,593 | 240 | 584 | 2,417 | 14% |
-| Held-out test | 3,431 | 514 | 1,234 | 5,179 | 30% |
-
-Preprocessing corrects EXIF orientation, converts to RGB, resizes with aspect ratio preserved, center-crops, and applies ImageNet normalization. The run uses 128×128 inputs and trains a three-class linear head for 12 epochs on a frozen ConvNeXt-Tiny backbone. The highest validation accuracy selects the checkpoint, with validation loss breaking ties. The training and checkpoint selection code uses the training and validation splits.
-
-## Recorded validation result
-
-The best checkpoint reached **99.92% top-1 validation accuracy** (2,415 of 2,417 correct) at epoch 5. The run took 164.2 seconds on the CPU. The test set remains held out.
-
-| Actual class | Predicted Bird | Predicted Cat | Predicted Dog |
-| --- | ---: | ---: | ---: |
-| Bird | 1,593 | 0 | 0 |
-| Cat | 0 | 238 | 2 |
-| Dog | 0 | 0 | 584 |
-
-## Project structure
-
-| Path | Purpose |
-| --- | --- |
-| `app.py` | Desktop GUI and image upload |
-| `cv_project/data.py` | Dataset checks and reproducible splits |
-| `cv_project/classifier.py` | Preprocessing, model construction, and inference |
-| `cv_project/train.py` | ConvNeXt training and validation |
-| `artifacts/splits.json` | Split assignments, class counts, and exclusion details |
-| `artifacts/validation.json` | Metrics, confusion matrix, and validation examples |
-| `artifacts/validation.log` | Training progress and epoch results |
-| `artifacts/validation_gui.png` | Screenshot of the GUI displaying a validation prediction |
-| `artifacts/convnext_tiny.pt` | Best validation checkpoint |
-
-## SegFormer segmentation and ViT-B/14 few-shot recognition
-
-To build these stages, install the current requirements and place the dataset in `CVDatasetFall26/`. The training commands use the seed-42 split manifest; the 30% test split stays held out.
-
-```powershell
 .\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -m cv_project.segmentation --variant b2 --size 160 --epochs 1 --fine-tune-last-stage
-.\.venv\Scripts\python.exe -m cv_project.few_shot
 ```
 
-The updated segmentation command initializes SegFormer-B2 from NVIDIA's pretrained ADE20K weights. To use the downloaded weights in this workspace, add `--pretrained .work/weights/segformer-b2`. This experiment trains the decoder and the last encoder stage with cross-entropy (0.05 label smoothing) plus foreground Dice loss, weighted equally. The training transforms are paired horizontal flips and mild RGB color jitter. Aspect-ratio-preserving resize and padding keep the full image in view. Padding is excluded from both losses.
+The dataset goes in `CVDatasetFall26/` (`Birds`, `Cats`, `Dogs`, each with `images/` and `masks/`; birds also `bboxes/`).
 
-Both runs scored the same 2,417 validation images on the same unpadded 128×128 target grid. The B2 run used 160×160 inputs and trained for one epoch on all 9,667 training images.
+## Frozen splits
 
-| Validation metric | B0 baseline | B2 experiment |
-| --- | ---: | ---: |
-| Mean IoU | 70.55% | **85.43%** |
-| Pixel accuracy | 92.33% | **96.01%** |
-| Background IoU | 93.07% | 95.49% |
-| Bird IoU | 68.14% | 81.35% |
-| Cat IoU | 54.25% | 79.51% |
-| Dog IoU | 66.75% | 85.38% |
+`artifacts/splits.json` (seed 42, 56 / 14 / 30 % train / validation / test) is final. Its SHA-256 is in `artifacts/splits.sha256` and every script checks it at start-up and aborts if the file changed. Never run `python -m cv_project.data prepare` again. The test split is only read by the separate `--evaluate-test` commands; it is never used for training, tuning, early stopping or thresholds.
 
-The GUI selects the available checkpoint with the highest mean IoU. A ViT few-shot checkpoint records the SegFormer checkpoint used to create its segmented inputs, so training and inference stay aligned.
+## Run order
 
-The recognition command downloads the official `facebook/dinov2-base` DINOv2 **ViT-B/14** weights on its first run, then uses its 768-dimensional normalized CLS embeddings. For each subclass, five labeled training images form a unit-normalized prototype. Classification is cosine similarity to those prototypes: there is no ConvNeXt encoder, learned projection head, or episodic backbone training in the few-shot stage. Use `--episodes 400` to increase the number of held-out novel-subclass validation episodes.
-
-| Experiment | Input | Episode size |
-| --- | --- | --- |
-| Bird species | Bird detector crop | 5-way, 5-shot |
-| Bird species | Predicted Bird foreground | 5-way, 5-shot |
-| Cat breeds | Original image and predicted Cat foreground in separate runs | 3-way, 5-shot |
-| Dog breeds | Original image and predicted Dog foreground in separate runs | 5-way, 5-shot |
-
-For detected inputs, the default is TorchVision's COCO-pretrained SSDLite detector. It takes the highest-scoring bird box and adds 10% padding on each side where space permits. Use `--detector-weights` with a local COCO-format SSDLite state dict or a custom SSDLite bundle with `model` and `classes` keys, such as classes `["Background", "Bird"]`. Adjust the minimum score with `--bird-score`. For segmented inputs, the selected SegFormer checkpoint determines which RGB pixels to retain, with the remainder set to black. Training, validation, and inference share this input preparation. Coverage and missed crops or masks are recorded in the metrics.
-
-The few-shot metrics separate **novel-subclass episodic accuracy** from **all-subclass accuracy**. Novel subclasses are held out from prototype selection; episode support images come from the training split and queries come from validation. All-subclass accuracy uses five saved support images per subclass and evaluates the available subclasses within the selected parent group.
-
-To use the saved models on one image, supply the image path. The segmentation command saves a color-coded PNG with pixel IDs 0–3. The recognition command takes the parent class and prints the top subclass matches.
+Every training command logs each epoch to the console and to a `.log` file next to its `.json` metrics (which also hold training time and inference time). Run them one at a time (they share one GPU); everything also runs on CPU, only slowly.
 
 ```powershell
-.\.venv\Scripts\python.exe -m cv_project.segmentation --image .\sample.jpg
-.\.venv\Scripts\python.exe -m cv_project.few_shot --image .\sample.jpg --parent Bird --variant segmented
-.\.venv\Scripts\python.exe -m cv_project.few_shot --image .\sample.jpg --parent Bird --variant detected
+.\.venv\Scripts\python.exe -m cv_project.data fingerprint
+.\.venv\Scripts\python.exe -m cv_project.data_summary
 ```
 
-The detected command requires a checkpoint containing `Bird/detected`. By default, full training writes `artifacts/vit_b14_few_shot.pt` and `artifacts/vit_b14_few_shot_validation.json`. The GUI reads the same metrics file and shows only the variants present in the checkpoint. Use `--experiment Bird/detected` with explicit output paths to build an individual variant. The detector weights are cached locally on first use.
+1. Parent classifier, then its test numbers
 
-| Path | Purpose |
+```powershell
+.\.venv\Scripts\python.exe -m cv_project.train
+.\.venv\Scripts\python.exe -m cv_project.train --evaluate-test
+```
+
+2. Segmentation (SegFormer-B2)
+
+```powershell
+.\.venv\Scripts\python.exe -m cv_project.segmentation
+.\.venv\Scripts\python.exe -m cv_project.segmentation --evaluate-test
+```
+
+3. Bird detector (use `--model yolov8n.pt` if `yolov8s.pt` does not fit in memory)
+
+```powershell
+.\.venv\Scripts\python.exe -m cv_project.detection_train
+.\.venv\Scripts\python.exe -m cv_project.detection_train --evaluate-test
+```
+
+4. Bird species, variants A (`detected`, needs the detector) and B (`segmented`, needs the segmenter)
+
+```powershell
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant detected
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant segmented
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant detected --evaluate-test
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant segmented --evaluate-test
+```
+
+5. Cat/dog breeds, variants A (`original`) and B (`segmented`, needs the segmenter)
+
+```powershell
+.\.venv\Scripts\python.exe -m cv_project.breed --variant original
+.\.venv\Scripts\python.exe -m cv_project.breed --variant segmented
+.\.venv\Scripts\python.exe -m cv_project.breed --variant original --evaluate-test
+.\.venv\Scripts\python.exe -m cv_project.breed --variant segmented --evaluate-test
+```
+
+6. Table of all results and training times
+
+```powershell
+.\.venv\Scripts\python.exe -m cv_project.summary
+```
+
+7. Try the whole system
+
+```powershell
+.\.venv\Scripts\python.exe -m cv_project.test_pipeline --input .\some_images
+.\.venv\Scripts\python.exe -m cv_project.test_individual --folder .\unseen_case
+.\.venv\Scripts\python.exe app.py
+```
+
+Each training script has its hyperparameters in a `CONFIG` block at the top. `--epochs`, `--limit` (tiny smoke test) and similar flags are listed by `--help`.
+
+## What the test scripts do
+
+- `test_pipeline` (`--input` is a folder, not searched recursively, or a single image): per image `a.txt` (line 1 parent class; line 2 `detected: <species>, segmented: <species>` for birds or `original: <breed>, segmented: <breed>` for cats/dogs, or a clear message when no bird / no mask pixels are found), `a_detection.png` (birds) and `a_segmentation.png`. The files are written **next to each source image** (`C:\x\a.jpg` gives `C:\x\a.txt`); `--output <folder>` writes them there instead. Pictures the script wrote (names ending in `_detection` or `_segmentation`) are never used as input, so a second run only processes the originals; originals are never modified, and an existing `a.txt` is replaced (the log says so). If an image's folder is not writable, the files go to `--output` or else to `.\pipeline_output` and the log says where. Models load once; a failing image gets an error note in its `a.txt` and the run continues. A per-stage timing summary is printed at the end.
+- `test_individual`: the folder holds `anchor.<ext>` plus candidate images named after their category (`Atlantic_Puffin.jpg`). Stage 1 gives the anchor's parent class, then the embedding models (bird A/B, or breed A/B) rank the candidates by cosine similarity. The best candidate is the answer, or `no match` below the threshold. `result.txt` and `rankings.txt` are written into the `--folder` itself, next to the anchor (or into `--output` if given; if the folder is not writable, into `.\individual_output`).
+
+Example folder for `test_individual` (`--threshold 0.6` overrides the calibrated value):
+
+```
+unseen_case\anchor.jpg   unseen_case\Atlantic_Puffin.jpg   unseen_case\Common_Tern.jpg   unseen_case\Razorbill.jpg
+```
+
+Both scripts are also tabs of the GUI (**Pipeline test** and **Individual test**). They call the same functions (`run_one` / `open_session` + `compare`) on a background thread and save the same files. In the Individual tab the threshold boxes (one per variant) start at the calibrated values; editing them overrides only for that run.
+
+### Thresholds for `test_individual`
+
+The thresholds are calibrated during training (not hard-coded), stored in each checkpoint and in its metrics JSON, and `--threshold` only overrides them. For birds the threshold is calibrated on same-species versus different-species pairs of NOVEL validation species, so it reflects unseen categories. For cats and dogs it is calibrated on validation pairs of the breeds the model was trained on, so it is optimistic for truly unseen breeds. Treat the cat/dog `no match` decision with that in mind.
+
+## Inputs of each stage
+
+All pixel handling lives in `cv_project/preprocessing.py`, shared by training and inference (tested in `tests/test_preprocessing.py`). Images are EXIF-rotated and converted to RGB. The classifier uses resize + center crop; segmentation uses a letterbox; the detector gets the full image; the few-shot and breed models pad to a square with black and never center-crop. Class imbalance is handled with a weighted sampler (counts before and after are in the metrics JSON). `artifacts/data_summary.json` and `artifacts/data_preparation_samples.png` document the dataset, exclusions and EXIF handling.
+
+## Expected artifacts (in `artifacts/`)
+
+| Stage | Files |
 | --- | --- |
-| `artifacts/segformer_b0.pt` | Original SegFormer-B0 checkpoint |
-| `artifacts/segformer_b2.pt` | SegFormer-B2 checkpoint produced by the updated training command |
-| `artifacts/segmentation_validation.json` | Pixel accuracy, mean IoU, per-class IoU, and training history |
-| `artifacts/segmentation_validation.log` | SegFormer training log |
-| `artifacts/segmentation_examples.png` | Original images, ground-truth masks, predicted masks, and predicted foregrounds |
-| `artifacts/segmentation_validation_b2.json` and `artifacts/segmentation_examples_b2.png` | B2 validation metrics and examples |
-| `artifacts/vit_b14_few_shot.pt` | ViT-B/14 five-shot prototypes |
-| `artifacts/vit_b14_few_shot_validation.json` | ViT-B/14 validation metrics and input coverage |
-| `artifacts/vit_b14_few_shot_validation.log` | ViT-B/14 feature extraction and validation log |
+| Splits | `splits.json`, `splits.sha256`, `data_summary.json`, `data_preparation_samples.png` |
+| 1 Classifier | `convnext_tiny.pt`, `validation.json`, `validation.log`, `validation_examples.png`, `validation_test.json` |
+| 2 Segmentation | `segformer_b2.pt`, `segmentation_validation_b2.json/.log`, `segmentation_examples_b2.png`, `segmentation_validation_b2_test.json` |
+| 3 Detector | `yolo_bird.pt`, `yolo_bird_validation.json/.log`, `yolo_bird_results.csv/.png`, `yolo_bird_examples.png`, `yolo_bird_validation_test.json` |
+| 4 Birds | `fewshot_subclass_split.json`, `bird_fewshot_{detected,segmented}.pt/.json/.log`, `..._test.json` |
+| 5 Breeds | `breed_{original,segmented}.pt/.json/.log`, `breed_*_examples.png`, `breed_*_test.json` |
+
+The `*.pt` files are not tracked by git. Caches (`artifacts/fewshot_cache/`, `artifacts/breed_cache/`, `artifacts/yolo_data/`) are rebuilt automatically by the commands that need them and can be deleted at any time; `artifacts/yolo_runs/` is the raw ultralytics output of the detector run (the report files are copied to `artifacts/`). `.work/yolo/` holds ultralytics' settings and the downloaded `yolov8s.pt`. The GUI and the test scripts read models from `artifacts/` only.
+
+## Licences
+
+SegFormer-B2 weights come from NVIDIA (`nvidia/segformer-b2-finetuned-ade-512-512`, non-commercial research use, see `licenses/LICENSE-SegFormer.txt`). ConvNeXt-Tiny weights come from TorchVision (ImageNet-1K, see `licenses/LICENSE-TorchVision.txt`), YOLOv8 from Ultralytics (AGPL-3.0).
+
+## Tests
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest tests.test_preprocessing tests.test_detection tests.test_few_shot tests.test_breed tests.test_pipeline tests.test_individual
+```

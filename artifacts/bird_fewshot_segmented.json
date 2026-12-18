@@ -1,0 +1,346 @@
+{
+  "model": "ConvNeXt-Tiny + 256-d embedding, batch-hard triplet loss",
+  "variant": "segmented",
+  "input": "SegFormer-B2 predicted bird, black background, cropped to mask box",
+  "pretrained": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 (ImageNet-1K)",
+  "prepared_with": "C:\\Semester7\\CV_project\\CV_Project\\artifacts\\segformer_b2.pt",
+  "device": "cuda",
+  "config": {
+    "seed": 42,
+    "epochs": 25,
+    "classes_per_batch": 8,
+    "images_per_class": 4,
+    "margin": 0.3,
+    "embedding_dim": 256,
+    "lr_backbone": 0.0001,
+    "lr_head": 0.001,
+    "weight_decay": 0.05,
+    "warmup_epochs": 1,
+    "novel_fraction": 0.2,
+    "ways": 5,
+    "queries": 5,
+    "val_episodes": 200,
+    "final_episodes": 1000,
+    "prototype_shots": 5,
+    "workers": 4
+  },
+  "split_file": "C:\\Semester7\\CV_project\\CV_Project\\artifacts\\fewshot_subclass_split.json",
+  "base_species": 156,
+  "novel_species": 39,
+  "coverage": {
+    "train": {
+      "rows": 6406,
+      "prepared": 6406,
+      "missed": 0
+    },
+    "validation": {
+      "rows": 1593,
+      "prepared": 1593,
+      "missed": 0
+    }
+  },
+  "selection": "best validation novel 5-way 5-shot accuracy",
+  "best_epoch": 4,
+  "validation": {
+    "novel_5way_1shot": {
+      "mean": 0.9251599963009357,
+      "std": 0.0855322983988428,
+      "ci95": 0.005301346778410518,
+      "nn_mean": 0.9251599963009357,
+      "episodes": 1000
+    },
+    "novel_5way_5shot": {
+      "mean": 0.9711599959135055,
+      "std": 0.0448849036589049,
+      "ci95": 0.0027819951511395525,
+      "nn_mean": 0.9662399961948395,
+      "episodes": 1000
+    },
+    "novel_all_way_5shot": {
+      "top1": 0.8328076004981995,
+      "top3": 0.9684542417526245,
+      "queries": 317,
+      "classes": 39
+    },
+    "all_species_5shot": {
+      "top1": 0.7187696099281311,
+      "top3": 0.8976773619651794,
+      "queries": 1593,
+      "classes": 195
+    },
+    "pairs": {
+      "threshold": 0.7244364023208618,
+      "f1": 0.5931800158604282,
+      "precision": 0.5396825396825397,
+      "recall": 0.6584507042253521,
+      "method": "max F1 on same-species pairs",
+      "equal_error_rate_threshold": 0.48061883449554443,
+      "equal_error_rate": 0.073943661971831,
+      "same_pairs": 1136,
+      "different_pairs": 48950,
+      "mean_same_similarity": 0.7456456422805786,
+      "mean_different_similarity": 0.04706132411956787
+    }
+  },
+  "baseline_no_finetuning": {
+    "novel_5way_1shot": {
+      "mean": 0.7845599991679192,
+      "std": 0.12324287272593869,
+      "ci95": 0.007638672390645731,
+      "nn_mean": 0.7845599991679192,
+      "episodes": 1000
+    },
+    "novel_5way_5shot": {
+      "mean": 0.9286399956941604,
+      "std": 0.07405234688517644,
+      "ci95": 0.004589812011865446,
+      "nn_mean": 0.9053599962890149,
+      "episodes": 1000
+    },
+    "novel_all_way_5shot": {
+      "top1": 0.7066246271133423,
+      "top3": 0.9022082090377808,
+      "queries": 317,
+      "classes": 39
+    },
+    "all_species_5shot": {
+      "top1": 0.5078468322753906,
+      "top3": 0.7256748080253601,
+      "queries": 1593,
+      "classes": 195
+    },
+    "pairs": {
+      "threshold": 0.6307418346405029,
+      "f1": 0.3363212621011115,
+      "precision": 0.2837265577737447,
+      "recall": 0.4128521126760563,
+      "method": "max F1 on same-species pairs",
+      "equal_error_rate_threshold": 0.476887583732605,
+      "equal_error_rate": 0.18045774647887325,
+      "same_pairs": 1136,
+      "different_pairs": 48950,
+      "mean_same_similarity": 0.5946569442749023,
+      "mean_different_similarity": 0.34282127022743225
+    }
+  },
+  "threshold_calibration": {
+    "threshold": 0.7244364023208618,
+    "f1": 0.5931800158604282,
+    "precision": 0.5396825396825397,
+    "recall": 0.6584507042253521,
+    "method": "max F1 on same-species pairs",
+    "equal_error_rate_threshold": 0.48061883449554443,
+    "equal_error_rate": 0.073943661971831,
+    "same_pairs": 1136,
+    "different_pairs": 48950,
+    "mean_same_similarity": 0.7456456422805786,
+    "mean_different_similarity": 0.04706132411956787
+  },
+  "threshold_note": "calibrated on same/different-species pairs of NOVEL validation images",
+  "training_seconds": 2521.3,
+  "inference_ms_per_image": 10.94,
+  "inference_note": "embedding forward incl. image loading, per prepared image",
+  "prepare_ms_per_image": 25.6,
+  "history": [
+    {
+      "epoch": 1,
+      "train_triplet_loss": 0.27651815209537745,
+      "train_active_triplets": 0.8798828125,
+      "novel_5way_1shot": 0.9035999941825866,
+      "novel_5way_5shot": 0.9675999960303306,
+      "seconds": 135.8
+    },
+    {
+      "epoch": 2,
+      "train_triplet_loss": 0.1865866303560324,
+      "train_active_triplets": 0.6978515625,
+      "novel_5way_1shot": 0.902599997073412,
+      "novel_5way_5shot": 0.9707999962568283,
+      "seconds": 99.4
+    },
+    {
+      "epoch": 3,
+      "train_triplet_loss": 0.14493431240553037,
+      "train_active_triplets": 0.576171875,
+      "novel_5way_1shot": 0.9163999968767166,
+      "novel_5way_5shot": 0.9757999956607819,
+      "seconds": 99.1
+    },
+    {
+      "epoch": 4,
+      "train_triplet_loss": 0.10882026711478829,
+      "train_active_triplets": 0.46640625,
+      "novel_5way_1shot": 0.9177999944984913,
+      "novel_5way_5shot": 0.9781999969482422,
+      "seconds": 99.4
+    },
+    {
+      "epoch": 5,
+      "train_triplet_loss": 0.08192303116666153,
+      "train_active_triplets": 0.3787109375,
+      "novel_5way_1shot": 0.9189999949932098,
+      "novel_5way_5shot": 0.9723999956250191,
+      "seconds": 99.3
+    },
+    {
+      "epoch": 6,
+      "train_triplet_loss": 0.07820286941714585,
+      "train_active_triplets": 0.355859375,
+      "novel_5way_1shot": 0.9263999965786934,
+      "novel_5way_5shot": 0.9757999956607819,
+      "seconds": 98.9
+    },
+    {
+      "epoch": 7,
+      "train_triplet_loss": 0.06649003568454645,
+      "train_active_triplets": 0.3162109375,
+      "novel_5way_1shot": 0.914599996805191,
+      "novel_5way_5shot": 0.9695999953150749,
+      "seconds": 99.6
+    },
+    {
+      "epoch": 8,
+      "train_triplet_loss": 0.052243754611117764,
+      "train_active_triplets": 0.2646484375,
+      "novel_5way_1shot": 0.920999995470047,
+      "novel_5way_5shot": 0.9717999958992004,
+      "seconds": 99.4
+    },
+    {
+      "epoch": 9,
+      "train_triplet_loss": 0.054475933813955636,
+      "train_active_triplets": 0.2720703125,
+      "novel_5way_1shot": 0.9221999964118004,
+      "novel_5way_5shot": 0.9761999955773354,
+      "seconds": 97.8
+    },
+    {
+      "epoch": 10,
+      "train_triplet_loss": 0.043649964116048066,
+      "train_active_triplets": 0.212890625,
+      "novel_5way_1shot": 0.912599995136261,
+      "novel_5way_5shot": 0.9723999950289727,
+      "seconds": 97.7
+    },
+    {
+      "epoch": 11,
+      "train_triplet_loss": 0.040542870742501694,
+      "train_active_triplets": 0.1966796875,
+      "novel_5way_1shot": 0.9157999956607819,
+      "novel_5way_5shot": 0.9741999965906143,
+      "seconds": 99.7
+    },
+    {
+      "epoch": 12,
+      "train_triplet_loss": 0.03562082815915346,
+      "train_active_triplets": 0.1783203125,
+      "novel_5way_1shot": 0.9207999965548516,
+      "novel_5way_5shot": 0.9769999969005585,
+      "seconds": 99.4
+    },
+    {
+      "epoch": 13,
+      "train_triplet_loss": 0.031721315666800365,
+      "train_active_triplets": 0.162890625,
+      "novel_5way_1shot": 0.9195999962091446,
+      "novel_5way_5shot": 0.9755999964475631,
+      "seconds": 100.8
+    },
+    {
+      "epoch": 14,
+      "train_triplet_loss": 0.03029664070927538,
+      "train_active_triplets": 0.1552734375,
+      "novel_5way_1shot": 0.9171999967098237,
+      "novel_5way_5shot": 0.9711999955773354,
+      "seconds": 100.0
+    },
+    {
+      "epoch": 15,
+      "train_triplet_loss": 0.03270163445849903,
+      "train_active_triplets": 0.1658203125,
+      "novel_5way_1shot": 0.9223999965190888,
+      "novel_5way_5shot": 0.9771999967098236,
+      "seconds": 99.8
+    },
+    {
+      "epoch": 16,
+      "train_triplet_loss": 0.022486627579201012,
+      "train_active_triplets": 0.12421875,
+      "novel_5way_1shot": 0.9197999957203865,
+      "novel_5way_5shot": 0.9715999960899353,
+      "seconds": 98.6
+    },
+    {
+      "epoch": 17,
+      "train_triplet_loss": 0.022978802572470158,
+      "train_active_triplets": 0.1177734375,
+      "novel_5way_1shot": 0.9261999970674515,
+      "novel_5way_5shot": 0.9727999967336655,
+      "seconds": 98.9
+    },
+    {
+      "epoch": 18,
+      "train_triplet_loss": 0.023633397201774643,
+      "train_active_triplets": 0.1302734375,
+      "novel_5way_1shot": 0.9211999955773353,
+      "novel_5way_5shot": 0.9717999964952468,
+      "seconds": 98.8
+    },
+    {
+      "epoch": 19,
+      "train_triplet_loss": 0.020475652517052367,
+      "train_active_triplets": 0.110546875,
+      "novel_5way_1shot": 0.9189999961853027,
+      "novel_5way_5shot": 0.9707999971508979,
+      "seconds": 98.9
+    },
+    {
+      "epoch": 20,
+      "train_triplet_loss": 0.016418254683958366,
+      "train_active_triplets": 0.0865234375,
+      "novel_5way_1shot": 0.9171999970078468,
+      "novel_5way_5shot": 0.9713999965786934,
+      "seconds": 98.9
+    },
+    {
+      "epoch": 21,
+      "train_triplet_loss": 0.019626686186529695,
+      "train_active_triplets": 0.1,
+      "novel_5way_1shot": 0.921199996471405,
+      "novel_5way_5shot": 0.9707999962568283,
+      "seconds": 98.8
+    },
+    {
+      "epoch": 22,
+      "train_triplet_loss": 0.019462488306453453,
+      "train_active_triplets": 0.1052734375,
+      "novel_5way_1shot": 0.9225999960303306,
+      "novel_5way_5shot": 0.9717999970912934,
+      "seconds": 105.7
+    },
+    {
+      "epoch": 23,
+      "train_triplet_loss": 0.018030070274835452,
+      "train_active_triplets": 0.0986328125,
+      "novel_5way_1shot": 0.9231999963521957,
+      "novel_5way_5shot": 0.9723999974131584,
+      "seconds": 98.7
+    },
+    {
+      "epoch": 24,
+      "train_triplet_loss": 0.01942369682947174,
+      "train_active_triplets": 0.1025390625,
+      "novel_5way_1shot": 0.9229999968409538,
+      "novel_5way_5shot": 0.9725999975204468,
+      "seconds": 98.8
+    },
+    {
+      "epoch": 25,
+      "train_triplet_loss": 0.01717586687882431,
+      "train_active_triplets": 0.09921875,
+      "novel_5way_1shot": 0.9227999967336654,
+      "novel_5way_5shot": 0.9727999973297119,
+      "seconds": 98.8
+    }
+  ]
+}

@@ -1,8 +1,11 @@
 __pycache__/
 /.venv/
-/.packages/
-/.packages-cpu/
 /.work/
 /artifacts/*.pt
 /artifacts/segmentation_mask.png
 /CVDatasetFall26/
+/artifacts/yolo_data/
+/artifacts/yolo_runs/
+/artifacts/yolo_prepare*
+/artifacts/fewshot_cache/
+/artifacts/breed_cache/

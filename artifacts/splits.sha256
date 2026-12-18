@@ -1,0 +1,3 @@
+7249556255a99af00e04f995e02964a9886e38dffa95d85c7e1d79e69769a29a  splits.json
+# split counts: {"train": 9667, "validation": 2417, "test": 5179}
+# per-label counts: {"train": {"Bird": 6406, "Cat": 960, "Dog": 2301}, "validation": {"Bird": 1593, "Cat": 240, "Dog": 584}, "test": {"Bird": 3431, "Dog": 1234, "Cat": 514}}

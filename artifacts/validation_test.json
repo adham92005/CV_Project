@@ -1,0 +1,44 @@
+{
+  "split": "test",
+  "count": 5179,
+  "accuracy": 1.0,
+  "macro_f1": 1.0,
+  "per_class": {
+    "Bird": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 3431
+    },
+    "Cat": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 514
+    },
+    "Dog": {
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "support": 1234
+    }
+  },
+  "confusion_matrix": [
+    [
+      3431,
+      0,
+      0
+    ],
+    [
+      0,
+      514,
+      0
+    ],
+    [
+      0,
+      0,
+      1234
+    ]
+  ],
+  "inference_ms_per_image": 10.29
+}

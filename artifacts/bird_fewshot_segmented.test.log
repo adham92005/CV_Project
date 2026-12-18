@@ -1,0 +1,8 @@
+2026-12-18 15:42:42,210 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 15:42:43,533 | Preparing 3431 segmented images (cached as PNG in C:\Semester7\CV_project\CV_Project\artifacts\fewshot_cache\segmented)
+2026-12-18 15:42:45,810 |   prepared 16/3431
+2026-12-18 15:43:09,993 |   prepared 816/3431
+2026-12-18 15:43:32,597 |   prepared 1616/3431
+2026-12-18 15:43:56,227 |   prepared 2416/3431
+2026-12-18 15:44:19,553 |   prepared 3216/3431
+2026-12-18 15:46:58,278 | TEST | novel 5-way 1-shot 90.34% 5-shot 94.90% | all-species top-1 71.46% top-3 88.83%

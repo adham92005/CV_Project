@@ -1,24 +1,36 @@
+"""Dataset paths, the FROZEN split manifest (splits.json) and its fingerprint check.
+
+`python -m cv_project.data fingerprint`   write (first time) or verify artifacts/splits.sha256
+`python -m cv_project.data prepare`       how splits.json was made (refuses to overwrite it)
+"""
 from __future__ import annotations
 
 import argparse
+import json
 from collections import Counter
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 from io import BytesIO
-import json
 from pathlib import Path
-from tempfile import NamedTemporaryFile
 
-from PIL import Image, ImageOps
+from PIL import Image
+from torch.utils.data import Dataset
+
+from .preprocessing import load_rgb  # noqa: F401  (re-exported: the GUI imports it from here)
 
 ROOT = Path(__file__).resolve().parents[1]
 DATASET = ROOT / "CVDatasetFall26"
 ARTIFACTS = ROOT / "artifacts"
 MANIFEST = ARTIFACTS / "splits.json"
+# SegFormer-B2 (the only segmentation model). Kept here, not in segmentation.py, so app.py can read the
+# paths without importing PyTorch at start-up.
+SEGMENTER_CHECKPOINT = ARTIFACTS / "segformer_b2.pt"
+SEGMENTATION_METRICS = ARTIFACTS / "segmentation_validation_b2.json"
+SEGMENTATION_EXAMPLES = ARTIFACTS / "segmentation_examples_b2.png"
+FINGERPRINT = ARTIFACTS / "splits.sha256"
 CLASS_FOLDERS = {"Birds": "Bird", "Cats": "Cat", "Dogs": "Dog"}
 CLASSES = tuple(CLASS_FOLDERS.values())
 SPLITS = ("train", "validation", "test")
-IMAGE_SIZE = 224
 SEED = 42
 IMAGE_TYPES = {".jpg", ".jpeg", ".png", ".bmp", ".webp", ".tif", ".tiff"}
 
@@ -29,21 +41,80 @@ def read_json(path: Path) -> dict:
 
 def write_json(path: Path, data: dict, *, indent: int | None = None) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    with NamedTemporaryFile(dir=path.parent, suffix=".tmp", delete=False) as stream:
-        temporary = Path(stream.name)
-    try:
-        temporary.write_text(json.dumps(data, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
-        temporary.replace(path)
-    finally:
-        temporary.unlink(missing_ok=True)
+    path.write_text(json.dumps(data, ensure_ascii=False, indent=indent) + "\n", encoding="utf-8")
 
 
-def load_rgb(path: Path) -> Image.Image:
-    with Image.open(path) as image:
-        return ImageOps.exif_transpose(image).convert("RGB")
+# --------------------------------------------------------------------------- frozen manifest
+def fingerprint(path: Path = MANIFEST) -> dict:
+    """SHA-256 of the manifest file plus per-split and per-label counts."""
+    manifest = read_json(path)
+    counts = {split: dict(Counter(row["label"] for row in rows)) for split, rows in manifest["splits"].items()}
+    return {"sha256": sha256(path.read_bytes()).hexdigest(), "split_counts": {s: sum(c.values()) for s, c in counts.items()},
+            "label_counts": counts}
 
 
+def write_fingerprint() -> dict:
+    info = fingerprint()
+    lines = [f"{info['sha256']}  splits.json",
+             f"# split counts: {json.dumps(info['split_counts'])}",
+             f"# per-label counts: {json.dumps(info['label_counts'])}"]
+    FINGERPRINT.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return info
+
+
+def load_manifest(path: Path = MANIFEST) -> dict:
+    """Load splits.json after checking it still matches the stored fingerprint.
+    Every training and evaluation script starts with this call, so a changed split aborts the run."""
+    if not FINGERPRINT.is_file():
+        raise SystemExit("artifacts/splits.sha256 is missing. Run: python -m cv_project.data fingerprint")
+    expected = FINGERPRINT.read_text().split()[0]
+    actual = sha256(path.read_bytes()).hexdigest()
+    if actual != expected:
+        raise SystemExit(f"ABORT: {path.name} changed (sha256 {actual[:12]}... != {expected[:12]}...). "
+                         "The split is frozen; restore the original file.")
+    return read_json(path)
+
+
+def flat_name(relative: str) -> str:
+    """'Birds/images/<subclass>/<file>.jpg' -> '<subclass>__<file>.jpg' (unique, usable as one file name)."""
+    return relative.split("/", 2)[2].replace("/", "__")
+
+
+def rows_of(manifest: dict, split: str, label: str | None = None) -> list[dict]:
+    """All rows of a split, optionally only one parent class. Never moves rows between splits."""
+    return [row for row in manifest["splits"][split] if label is None or row["label"] == label]
+
+
+def limit_rows(rows: list[dict], per_label: int | None) -> list[dict]:
+    """Debug helper for smoke tests: first `per_label` rows of every label (deterministic)."""
+    if not per_label:
+        return rows
+    seen = Counter()
+    kept = []
+    for row in rows:
+        if seen[row["label"]] < per_label:
+            seen[row["label"]] += 1
+            kept.append(row)
+    return kept
+
+
+class ManifestDataset(Dataset):
+    """Images listed in manifest rows. `target_fn(row)` turns a row into the training target."""
+
+    def __init__(self, rows: list[dict], transform, target_fn) -> None:
+        self.rows, self.transform, self.target_fn = rows, transform, target_fn
+
+    def __len__(self) -> int:
+        return len(self.rows)
+
+    def __getitem__(self, index: int):
+        row = self.rows[index]
+        return self.transform(load_rgb(DATASET / row["path"])), self.target_fn(row)
+
+
+# --------------------------------------------------------------------------- creating the split (done once)
 def scan_image(path: Path) -> tuple[str | None, str | None]:
+    """Decode the file fully; return (sha256 of bytes, None) or (None, error text)."""
     try:
         contents = path.read_bytes()
         with Image.open(BytesIO(contents)) as image:
@@ -55,73 +126,50 @@ def scan_image(path: Path) -> tuple[str | None, str | None]:
 
 def stratification(rows: list[dict]) -> list[str]:
     labels = [f"{row['label']}/{row['subclass']}" for row in rows]
-    counts = Counter(labels)
-    if min(counts.values()) >= 7:
-        return labels
-    return [row["label"] for row in rows]
+    return labels if min(Counter(labels).values()) >= 7 else [row["label"] for row in rows]
 
 
-def prepare(dataset: Path, destination: Path, seed: int = SEED) -> dict:
+def prepare(destination: Path = MANIFEST, seed: int = SEED) -> None:
     from sklearn.model_selection import train_test_split
 
+    if destination.exists():
+        raise SystemExit(f"{destination} already exists and is frozen. Delete it by hand if you really want a new split.")
     paths = []
     for folder in CLASS_FOLDERS:
-        image_dir = dataset / folder / "images"
-        if not image_dir.is_dir():
-            raise FileNotFoundError(f"Missing image folder: {image_dir}")
-        paths.extend(
-            sorted(path for path in image_dir.rglob("*") if path.suffix.lower() in IMAGE_TYPES and path.is_file())
-        )
-    print(f"Checking {len(paths):,} image files", flush=True)
-    rows = []
-    excluded = []
-    seen = {}
+        paths.extend(sorted(p for p in (DATASET / folder / "images").rglob("*") if p.suffix.lower() in IMAGE_TYPES))
+    rows, excluded, seen = [], [], {}
     with ThreadPoolExecutor(max_workers=8) as pool:
-        for index, (path, (digest, error)) in enumerate(zip(paths, pool.map(scan_image, paths)), start=1):
-            relative = path.relative_to(dataset)
+        for path, (digest, error) in zip(paths, pool.map(scan_image, paths)):
+            relative = path.relative_to(DATASET)
             label = CLASS_FOLDERS[relative.parts[0]]
             if error:
                 excluded.append({"path": relative.as_posix(), "reason": error})
-            elif digest in seen:
-                source = seen[digest]
-                if source["label"] != label:
-                    raise ValueError(f"Conflicting labels for duplicate images: {relative} and {source['path']}")
-                excluded.append({"path": relative.as_posix(), "duplicate_of": source["path"]})
+            elif digest in seen:  # byte-identical copy of an image we already kept
+                excluded.append({"path": relative.as_posix(), "duplicate_of": seen[digest]["path"]})
             else:
-                row = {"path": relative.as_posix(), "label": label, "subclass": "/".join(relative.parts[2:-1])}
-                seen[digest] = row
-                rows.append(row)
-            if index % 2000 == 0:
-                print(f"  Checked {index:,}/{len(paths):,}", flush=True)
-
-    if set(row["label"] for row in rows) != set(CLASSES):
-        raise ValueError("Usable images are required for each of Bird, Cat, and Dog.")
-    development, test = train_test_split(
-        rows, test_size=0.30, random_state=seed, stratify=stratification(rows)
-    )
-    train, validation = train_test_split(
-        development, test_size=0.20, random_state=seed, stratify=stratification(development)
-    )
+                seen[digest] = {"path": relative.as_posix(), "label": label, "subclass": "/".join(relative.parts[2:-1])}
+                rows.append(seen[digest])
+    # 30% test first, then 20% of the rest as validation -> 56 / 14 / 30, stratified by subclass.
+    development, test = train_test_split(rows, test_size=0.30, random_state=seed, stratify=stratification(rows))
+    train, validation = train_test_split(development, test_size=0.20, random_state=seed,
+                                         stratify=stratification(development))
     splits = dict(zip(SPLITS, (train, validation, test)))
-    counts = {
-        split: dict(Counter(row["label"] for row in items)) for split, items in splits.items()
-    }
-    manifest = {"seed": seed, "counts": counts, "excluded": excluded, "splits": splits}
-    write_json(destination, manifest)
-    print(f"Usable images: {len(rows):,} | Excluded: {len(excluded):,}")
-    for split, items in splits.items():
-        print(f"{split.title():<11} {len(items):>6,}  ({len(items) / len(rows):.2%})  {counts[split]}")
-    print(f"Manifest: {destination}", flush=True)
-    return manifest
+    counts = {split: dict(Counter(row["label"] for row in items)) for split, items in splits.items()}
+    write_json(destination, {"seed": seed, "counts": counts, "excluded": excluded, "splits": splits})
+    print(f"usable {len(rows)} | excluded {len(excluded)} | {counts}")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Validate animal images and create the 56/14/30 splits.")
-    parser.add_argument("--dataset", type=Path, default=DATASET)
-    parser.add_argument("--manifest", type=Path, default=MANIFEST)
-    parser.add_argument("--seed", type=int, default=SEED)
-    args = parser.parse_args()
-    prepare(args.dataset, args.manifest, args.seed)
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    parser.add_argument("command", choices=("fingerprint", "prepare"))
+    command = parser.parse_args().command
+    if command == "prepare":
+        prepare()
+    elif FINGERPRINT.is_file():
+        load_manifest()
+        print("splits.json matches", FINGERPRINT.name, "->", fingerprint())
+    else:
+        print("wrote", FINGERPRINT.name, "->", write_fingerprint())
 
 
 if __name__ == "__main__":

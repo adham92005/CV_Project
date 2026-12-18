@@ -1,0 +1,48 @@
+2026-12-18 09:19:05,067 | Config: {'seed': 42, 'model': 'yolov8s.pt', 'imgsz': 640, 'epochs': 40, 'patience': 10, 'batch': 16, 'workers': 4}
+2026-12-18 09:19:05,088 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 09:20:29,933 | YOLO data | train bird rows 6406 | used 6406 | dropped 0 {}
+2026-12-18 09:20:51,173 | YOLO data | val   bird rows 1593 | used 1593 | dropped 0 {}
+2026-12-18 09:21:39,113 | YOLO data | test  bird rows 3431 | used 3431 | dropped 0 {}
+2026-12-18 09:21:39,378 | Label check image: C:\Semester7\CV_project\CV_Project\artifacts\yolo_data\label_check.png
+2026-12-18 09:24:45,511 | Epoch 1/40 | train box 1.039 cls 0.956 dfl 1.406 | val box 1.140 cls 1.236 dfl 1.590 | P 0.739 R 0.780 mAP50 0.8258 mAP50-95 0.5431
+2026-12-18 09:26:26,219 | Epoch 2/40 | train box 1.192 cls 1.035 dfl 1.477 | val box 1.066 cls 0.945 dfl 1.530 | P 0.838 R 0.824 mAP50 0.8908 mAP50-95 0.5932
+2026-12-18 09:28:07,401 | Epoch 3/40 | train box 1.167 cls 1.009 dfl 1.463 | val box 0.958 cls 0.791 dfl 1.434 | P 0.838 R 0.843 mAP50 0.9034 mAP50-95 0.6384
+2026-12-18 09:29:48,204 | Epoch 4/40 | train box 1.093 cls 0.906 dfl 1.404 | val box 1.229 cls 1.060 dfl 1.716 | P 0.783 R 0.757 mAP50 0.8248 mAP50-95 0.5189
+2026-12-18 09:31:29,532 | Epoch 5/40 | train box 1.013 cls 0.833 dfl 1.342 | val box 0.882 cls 0.589 dfl 1.351 | P 0.928 R 0.918 mAP50 0.9558 mAP50-95 0.7212
+2026-12-18 09:33:11,156 | Epoch 6/40 | train box 0.976 cls 0.760 dfl 1.320 | val box 0.809 cls 0.524 dfl 1.291 | P 0.941 R 0.932 mAP50 0.9706 mAP50-95 0.7377
+2026-12-18 09:34:53,096 | Epoch 7/40 | train box 0.948 cls 0.738 dfl 1.303 | val box 0.757 cls 0.511 dfl 1.250 | P 0.930 R 0.945 mAP50 0.9720 mAP50-95 0.7545
+2026-12-18 09:36:35,117 | Epoch 8/40 | train box 0.901 cls 0.688 dfl 1.272 | val box 0.713 cls 0.503 dfl 1.197 | P 0.945 R 0.944 mAP50 0.9768 mAP50-95 0.7849
+2026-12-18 09:38:16,423 | Epoch 9/40 | train box 0.890 cls 0.669 dfl 1.262 | val box 0.736 cls 0.489 dfl 1.230 | P 0.942 R 0.938 mAP50 0.9734 mAP50-95 0.7702
+2026-12-18 09:39:58,495 | Epoch 10/40 | train box 0.871 cls 0.658 dfl 1.248 | val box 0.678 cls 0.423 dfl 1.177 | P 0.960 R 0.955 mAP50 0.9822 mAP50-95 0.8035
+2026-12-18 09:41:39,643 | Epoch 11/40 | train box 0.837 cls 0.624 dfl 1.226 | val box 0.678 cls 0.441 dfl 1.175 | P 0.960 R 0.953 mAP50 0.9836 mAP50-95 0.8016
+2026-12-18 09:43:21,448 | Epoch 12/40 | train box 0.824 cls 0.605 dfl 1.219 | val box 0.619 cls 0.389 dfl 1.126 | P 0.970 R 0.962 mAP50 0.9852 mAP50-95 0.8286
+2026-12-18 09:45:02,997 | Epoch 13/40 | train box 0.808 cls 0.588 dfl 1.209 | val box 0.587 cls 0.369 dfl 1.095 | P 0.971 R 0.976 mAP50 0.9858 mAP50-95 0.8347
+2026-12-18 09:46:45,106 | Epoch 14/40 | train box 0.802 cls 0.592 dfl 1.205 | val box 0.601 cls 0.374 dfl 1.112 | P 0.961 R 0.972 mAP50 0.9855 mAP50-95 0.8284
+2026-12-18 09:48:26,476 | Epoch 15/40 | train box 0.792 cls 0.578 dfl 1.197 | val box 0.579 cls 0.373 dfl 1.094 | P 0.969 R 0.972 mAP50 0.9859 mAP50-95 0.8389
+2026-12-18 09:50:07,218 | Epoch 16/40 | train box 0.775 cls 0.565 dfl 1.188 | val box 0.570 cls 0.343 dfl 1.083 | P 0.976 R 0.984 mAP50 0.9876 mAP50-95 0.8466
+2026-12-18 09:51:48,363 | Epoch 17/40 | train box 0.766 cls 0.555 dfl 1.185 | val box 0.536 cls 0.339 dfl 1.059 | P 0.969 R 0.977 mAP50 0.9863 mAP50-95 0.8605
+2026-12-18 09:53:29,006 | Epoch 18/40 | train box 0.747 cls 0.539 dfl 1.170 | val box 0.537 cls 0.333 dfl 1.048 | P 0.982 R 0.969 mAP50 0.9870 mAP50-95 0.8617
+2026-12-18 09:55:19,535 | Epoch 19/40 | train box 0.740 cls 0.530 dfl 1.167 | val box 0.531 cls 0.317 dfl 1.043 | P 0.973 R 0.984 mAP50 0.9880 mAP50-95 0.8631
+2026-12-18 09:57:12,104 | Epoch 20/40 | train box 0.728 cls 0.522 dfl 1.158 | val box 0.529 cls 0.313 dfl 1.042 | P 0.977 R 0.979 mAP50 0.9874 mAP50-95 0.8673
+2026-12-18 09:59:04,951 | Epoch 21/40 | train box 0.724 cls 0.525 dfl 1.162 | val box 0.518 cls 0.310 dfl 1.036 | P 0.980 R 0.974 mAP50 0.9869 mAP50-95 0.8636
+2026-12-18 10:00:58,161 | Epoch 22/40 | train box 0.711 cls 0.513 dfl 1.146 | val box 0.523 cls 0.313 dfl 1.042 | P 0.966 R 0.989 mAP50 0.9874 mAP50-95 0.8667
+2026-12-18 10:02:52,391 | Epoch 23/40 | train box 0.703 cls 0.498 dfl 1.144 | val box 0.507 cls 0.291 dfl 1.030 | P 0.987 R 0.981 mAP50 0.9886 mAP50-95 0.8762
+2026-12-18 10:04:45,754 | Epoch 24/40 | train box 0.692 cls 0.482 dfl 1.134 | val box 0.494 cls 0.293 dfl 1.015 | P 0.986 R 0.985 mAP50 0.9881 mAP50-95 0.8802
+2026-12-18 10:06:38,408 | Epoch 25/40 | train box 0.685 cls 0.477 dfl 1.126 | val box 0.489 cls 0.290 dfl 1.015 | P 0.981 R 0.987 mAP50 0.9887 mAP50-95 0.8836
+2026-12-18 10:08:30,887 | Epoch 26/40 | train box 0.682 cls 0.476 dfl 1.129 | val box 0.480 cls 0.284 dfl 1.007 | P 0.980 R 0.992 mAP50 0.9886 mAP50-95 0.8857
+2026-12-18 10:10:23,042 | Epoch 27/40 | train box 0.671 cls 0.471 dfl 1.127 | val box 0.477 cls 0.275 dfl 1.007 | P 0.979 R 0.989 mAP50 0.9881 mAP50-95 0.8858
+2026-12-18 10:12:15,350 | Epoch 28/40 | train box 0.657 cls 0.457 dfl 1.113 | val box 0.472 cls 0.272 dfl 1.003 | P 0.981 R 0.992 mAP50 0.9885 mAP50-95 0.8854
+2026-12-18 10:14:06,727 | Epoch 29/40 | train box 0.658 cls 0.454 dfl 1.112 | val box 0.461 cls 0.263 dfl 0.992 | P 0.986 R 0.987 mAP50 0.9886 mAP50-95 0.8925
+2026-12-18 10:15:58,391 | Epoch 30/40 | train box 0.643 cls 0.437 dfl 1.106 | val box 0.454 cls 0.261 dfl 0.984 | P 0.985 R 0.989 mAP50 0.9889 mAP50-95 0.8899
+2026-12-18 10:18:40,323 | Epoch 31/40 | train box 0.451 cls 0.268 dfl 0.996 | val box 0.468 cls 0.269 dfl 1.006 | P 0.981 R 0.987 mAP50 0.9872 mAP50-95 0.8885
+2026-12-18 10:20:31,147 | Epoch 32/40 | train box 0.446 cls 0.262 dfl 0.983 | val box 0.461 cls 0.263 dfl 0.995 | P 0.985 R 0.988 mAP50 0.9964 mAP50-95 0.8909
+2026-12-18 10:22:23,478 | Epoch 33/40 | train box 0.433 cls 0.252 dfl 0.977 | val box 0.462 cls 0.253 dfl 0.996 | P 0.983 R 0.990 mAP50 0.9893 mAP50-95 0.8933
+2026-12-18 10:24:14,086 | Epoch 34/40 | train box 0.421 cls 0.241 dfl 0.965 | val box 0.439 cls 0.242 dfl 0.977 | P 0.988 R 0.987 mAP50 0.9890 mAP50-95 0.9018
+2026-12-18 10:26:05,964 | Epoch 35/40 | train box 0.406 cls 0.233 dfl 0.956 | val box 0.431 cls 0.233 dfl 0.969 | P 0.989 R 0.991 mAP50 0.9973 mAP50-95 0.9053
+2026-12-18 10:27:58,048 | Epoch 36/40 | train box 0.394 cls 0.220 dfl 0.948 | val box 0.432 cls 0.229 dfl 0.971 | P 0.989 R 0.992 mAP50 0.9888 mAP50-95 0.9056
+2026-12-18 10:29:49,702 | Epoch 37/40 | train box 0.380 cls 0.215 dfl 0.935 | val box 0.427 cls 0.229 dfl 0.969 | P 0.986 R 0.991 mAP50 0.9891 mAP50-95 0.9071
+2026-12-18 10:31:41,529 | Epoch 38/40 | train box 0.373 cls 0.208 dfl 0.930 | val box 0.425 cls 0.224 dfl 0.965 | P 0.992 R 0.991 mAP50 0.9892 mAP50-95 0.9069
+2026-12-18 10:33:33,122 | Epoch 39/40 | train box 0.367 cls 0.203 dfl 0.925 | val box 0.419 cls 0.218 dfl 0.961 | P 0.989 R 0.992 mAP50 0.9894 mAP50-95 0.9100
+2026-12-18 10:35:24,078 | Epoch 40/40 | train box 0.356 cls 0.196 dfl 0.916 | val box 0.417 cls 0.216 dfl 0.960 | P 0.990 R 0.994 mAP50 0.9895 mAP50-95 0.9092
+2026-12-18 10:37:23,174 | Peak GPU memory reserved by this process: 3.72 GiB
+2026-12-18 10:37:23,183 | Validation | P 0.989 R 0.992 mAP50 0.9894 mAP50-95 0.9098 | training 4444.5s | weights C:\Semester7\CV_project\CV_Project\artifacts\yolo_bird.pt

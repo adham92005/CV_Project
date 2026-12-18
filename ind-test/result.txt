@@ -1,0 +1,3 @@
+Parent class: Bird
+detected: no match (best similarity 0.5593 < threshold 0.694 (Great Tit.jpg))
+segmented: no match (best similarity 0.6602 < threshold 0.724 (Great Tit.jpg))

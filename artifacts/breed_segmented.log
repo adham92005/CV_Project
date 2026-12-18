@@ -1,0 +1,30 @@
+2026-12-18 15:59:06,136 | Preparing 4085 breed_segmented images (cached as PNG in C:\Semester7\CV_project\CV_Project\artifacts\breed_cache\breed_segmented)
+2026-12-18 15:59:09,624 |   prepared 16/4085
+2026-12-18 15:59:30,236 |   prepared 816/4085
+2026-12-18 15:59:50,292 |   prepared 1616/4085
+2026-12-18 16:00:10,870 |   prepared 2416/4085
+2026-12-18 16:00:31,821 |   prepared 3216/4085
+2026-12-18 16:00:52,033 |   prepared 4016/4085
+2026-12-18 16:00:54,065 | Breed classifier, variant segmented | 30 breeds (9 cat, 21 dog) | config {'seed': 42, 'epochs': 15, 'warmup_epochs': 1, 'batch_size': 32, 'accum_steps': 1, 'lr_backbone': 0.0001, 'lr_head': 0.001, 'weight_decay': 0.05, 'label_smoothing': 0.1, 'workers': 4}
+2026-12-18 16:00:54,067 | Pretrained weights: torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 (ImageNet-1K) | coverage {'train': {'rows': 3261, 'used': 3256, 'missed': 5}, 'validation': {'rows': 824, 'used': 819, 'missed': 5}}
+2026-12-18 16:00:54,068 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 16:00:54,556 | Class counts in the train split (before): {'Sphynx': 108, 'havanese': 111, 'saint_bernard': 108, 'japanese_chin': 110, 'staffordshire_bull_terrier': 104, 'pug': 110, 'american_pit_bull_terrier': 110, 'yorkshire_terrier': 110, 'British_Shorthair': 108, 'pomeranian': 110, 'shiba_inu': 111, 'Birman': 108, 'Maine_Coon': 109, 'english_cocker_spaniel': 109, 'beagle': 110, 'Egyptian_Mau': 101, 'leonberger': 110, 'chihuahua': 110, 'newfoundland': 108, 'Russian_Blue': 109, 'miniature_pinscher': 110, 'samoyed': 110, 'basset_hound': 110, 'Ragdoll': 109, 'Bombay': 99, 'scottish_terrier': 109, 'great_pyrenees': 110, 'american_bulldog': 110, 'Persian': 107, 'keeshond': 108}
+2026-12-18 16:00:54,556 | Class counts drawn in one epoch by the balanced sampler (after): {'Russian_Blue': 90, 'english_cocker_spaniel': 126, 'Egyptian_Mau': 114, 'keeshond': 102, 'beagle': 97, 'British_Shorthair': 110, 'miniature_pinscher': 109, 'pug': 114, 'yorkshire_terrier': 109, 'Maine_Coon': 101, 'samoyed': 116, 'havanese': 109, 'japanese_chin': 102, 'Birman': 112, 'Persian': 109, 'saint_bernard': 114, 'american_pit_bull_terrier': 131, 'basset_hound': 117, 'shiba_inu': 112, 'great_pyrenees': 129, 'chihuahua': 108, 'pomeranian': 98, 'american_bulldog': 110, 'newfoundland': 94, 'leonberger': 96, 'Ragdoll': 92, 'staffordshire_bull_terrier': 132, 'Sphynx': 116, 'Bombay': 97, 'scottish_terrier': 90}
+2026-12-18 16:02:25,757 | Epoch 01/15 | train loss 2.0175 acc 66.15% | val loss 0.3186 acc 92.31% macro-F1 0.9210 | 91s
+2026-12-18 16:02:42,629 | Epoch 02/15 | train loss 0.7886 acc 96.32% | val loss 0.2874 acc 94.02% macro-F1 0.9400 | 17s
+2026-12-18 16:02:59,451 | Epoch 03/15 | train loss 0.7185 acc 98.67% | val loss 0.2601 acc 94.75% macro-F1 0.9476 | 17s
+2026-12-18 16:03:16,315 | Epoch 04/15 | train loss 0.6892 acc 99.10% | val loss 0.2761 acc 94.26% macro-F1 0.9424 | 17s
+2026-12-18 16:03:33,055 | Epoch 05/15 | train loss 0.6832 acc 99.29% | val loss 0.2624 acc 94.26% macro-F1 0.9422 | 17s
+2026-12-18 16:03:49,898 | Epoch 06/15 | train loss 0.6743 acc 99.44% | val loss 0.2903 acc 94.02% macro-F1 0.9392 | 17s
+2026-12-18 16:04:06,685 | Epoch 07/15 | train loss 0.6671 acc 99.57% | val loss 0.2501 acc 95.24% macro-F1 0.9520 | 17s
+2026-12-18 16:04:23,556 | Epoch 08/15 | train loss 0.6636 acc 99.66% | val loss 0.2743 acc 94.51% macro-F1 0.9437 | 17s
+2026-12-18 16:04:40,399 | Epoch 09/15 | train loss 0.6588 acc 99.81% | val loss 0.2687 acc 94.63% macro-F1 0.9456 | 17s
+2026-12-18 16:04:57,241 | Epoch 10/15 | train loss 0.6543 acc 99.94% | val loss 0.2487 acc 94.99% macro-F1 0.9494 | 17s
+2026-12-18 16:05:14,098 | Epoch 11/15 | train loss 0.6536 acc 99.94% | val loss 0.2483 acc 95.36% macro-F1 0.9530 | 17s
+2026-12-18 16:05:31,010 | Epoch 12/15 | train loss 0.6526 acc 99.94% | val loss 0.2445 acc 95.60% macro-F1 0.9557 | 17s
+2026-12-18 16:05:47,905 | Epoch 13/15 | train loss 0.6517 acc 99.97% | val loss 0.2443 acc 95.24% macro-F1 0.9521 | 17s
+2026-12-18 16:06:04,757 | Epoch 14/15 | train loss 0.6519 acc 99.97% | val loss 0.2457 acc 95.24% macro-F1 0.9521 | 17s
+2026-12-18 16:06:21,596 | Epoch 15/15 | train loss 0.6516 acc 100.00% | val loss 0.2456 acc 95.24% macro-F1 0.9521 | 17s
+2026-12-18 16:06:21,597 | Peak GPU memory: 3.26 GiB
+2026-12-18 16:07:03,674 | Best epoch 12 | 30-way accuracy 95.60% macro-F1 0.9557 | parent known: accuracy 95.60% macro-F1 0.9557 | training 327.0s
+2026-12-18 16:07:03,684 | Total wall time 477.6s

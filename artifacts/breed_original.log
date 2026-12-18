@@ -1,0 +1,23 @@
+2026-12-18 15:51:27,762 | Breed classifier, variant original | 30 breeds (9 cat, 21 dog) | config {'seed': 42, 'epochs': 15, 'warmup_epochs': 1, 'batch_size': 32, 'accum_steps': 1, 'lr_backbone': 0.0001, 'lr_head': 0.001, 'weight_decay': 0.05, 'label_smoothing': 0.1, 'workers': 4}
+2026-12-18 15:51:27,763 | Pretrained weights: torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 (ImageNet-1K) | coverage {'train': {'rows': 3261, 'used': 3261, 'missed': 0}, 'validation': {'rows': 824, 'used': 824, 'missed': 0}}
+2026-12-18 15:51:29,352 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-18 15:51:30,414 | Class counts in the train split (before): {'Sphynx': 108, 'havanese': 111, 'saint_bernard': 110, 'japanese_chin': 110, 'staffordshire_bull_terrier': 104, 'pug': 110, 'american_pit_bull_terrier': 110, 'yorkshire_terrier': 110, 'British_Shorthair': 108, 'pomeranian': 110, 'shiba_inu': 111, 'Birman': 108, 'Maine_Coon': 109, 'english_cocker_spaniel': 109, 'beagle': 110, 'Egyptian_Mau': 102, 'leonberger': 110, 'chihuahua': 110, 'newfoundland': 108, 'Russian_Blue': 109, 'miniature_pinscher': 110, 'samoyed': 110, 'basset_hound': 110, 'Ragdoll': 109, 'Bombay': 99, 'scottish_terrier': 109, 'great_pyrenees': 110, 'american_bulldog': 110, 'Persian': 108, 'keeshond': 109}
+2026-12-18 15:51:30,415 | Class counts drawn in one epoch by the balanced sampler (after): {'Russian_Blue': 99, 'english_cocker_spaniel': 129, 'Egyptian_Mau': 108, 'keeshond': 119, 'basset_hound': 110, 'British_Shorthair': 117, 'miniature_pinscher': 118, 'saint_bernard': 106, 'great_pyrenees': 91, 'Maine_Coon': 97, 'Sphynx': 118, 'Bombay': 92, 'Birman': 108, 'pomeranian': 114, 'american_bulldog': 99, 'shiba_inu': 101, 'samoyed': 107, 'scottish_terrier': 112, 'american_pit_bull_terrier': 110, 'pug': 102, 'yorkshire_terrier': 98, 'Persian': 145, 'Ragdoll': 122, 'leonberger': 98, 'chihuahua': 110, 'havanese': 118, 'japanese_chin': 98, 'newfoundland': 98, 'beagle': 109, 'staffordshire_bull_terrier': 108}
+2026-12-18 15:52:59,462 | Epoch 01/15 | train loss 2.0009 acc 66.58% | val loss 0.3208 acc 92.84% macro-F1 0.9282 | 89s
+2026-12-18 15:53:16,140 | Epoch 02/15 | train loss 0.7814 acc 96.41% | val loss 0.2808 acc 93.93% macro-F1 0.9396 | 17s
+2026-12-18 15:53:32,834 | Epoch 03/15 | train loss 0.7181 acc 98.42% | val loss 0.2950 acc 92.72% macro-F1 0.9273 | 17s
+2026-12-18 15:53:49,517 | Epoch 04/15 | train loss 0.6924 acc 99.13% | val loss 0.2500 acc 95.02% macro-F1 0.9499 | 17s
+2026-12-18 15:54:06,279 | Epoch 05/15 | train loss 0.6791 acc 99.38% | val loss 0.2523 acc 95.02% macro-F1 0.9496 | 17s
+2026-12-18 15:54:22,967 | Epoch 06/15 | train loss 0.6642 acc 99.81% | val loss 0.2458 acc 94.90% macro-F1 0.9485 | 17s
+2026-12-18 15:54:39,653 | Epoch 07/15 | train loss 0.6585 acc 99.94% | val loss 0.2440 acc 95.51% macro-F1 0.9546 | 17s
+2026-12-18 15:54:56,402 | Epoch 08/15 | train loss 0.6578 acc 99.88% | val loss 0.2566 acc 95.15% macro-F1 0.9511 | 17s
+2026-12-18 15:55:13,172 | Epoch 09/15 | train loss 0.6548 acc 99.94% | val loss 0.2554 acc 95.15% macro-F1 0.9507 | 17s
+2026-12-18 15:55:29,964 | Epoch 10/15 | train loss 0.6525 acc 100.00% | val loss 0.2497 acc 95.51% macro-F1 0.9543 | 17s
+2026-12-18 15:55:46,749 | Epoch 11/15 | train loss 0.6529 acc 100.00% | val loss 0.2457 acc 95.27% macro-F1 0.9519 | 17s
+2026-12-18 15:56:03,497 | Epoch 12/15 | train loss 0.6516 acc 99.97% | val loss 0.2455 acc 95.39% macro-F1 0.9532 | 17s
+2026-12-18 15:56:20,263 | Epoch 13/15 | train loss 0.6513 acc 99.97% | val loss 0.2445 acc 95.27% macro-F1 0.9520 | 17s
+2026-12-18 15:56:37,045 | Epoch 14/15 | train loss 0.6522 acc 99.97% | val loss 0.2469 acc 95.51% macro-F1 0.9544 | 17s
+2026-12-18 15:56:53,883 | Epoch 15/15 | train loss 0.6517 acc 100.00% | val loss 0.2468 acc 95.51% macro-F1 0.9544 | 17s
+2026-12-18 15:56:53,883 | Peak GPU memory: 2.24 GiB
+2026-12-18 15:57:37,078 | Best epoch 7 | 30-way accuracy 95.51% macro-F1 0.9546 | parent known: accuracy 95.51% macro-F1 0.9545 | training 323.5s
+2026-12-18 15:57:37,085 | Total wall time 369.4s
