@@ -1,27 +1,27 @@
 Anchor: anchor.webp -> Bird
 
-[detected] threshold 0.694 (calibrated during training; details not stored in this checkpoint)
-  1. Great Tit.jpg                  cosine similarity 0.5593
-  2. eurasian-blue                  cosine similarity 0.4971
-  3. Emperor Penguin                cosine similarity 0.1353
-  4. Common Kingfisher.             cosine similarity 0.0293
-  5. Mandarin Duck                  cosine similarity -0.0535
-  6. common Ostrich                 cosine similarity -0.1549
-  7. Atlantic Puffin                cosine similarity -0.1816
-  8. Western Barn Owl               cosine similarity -0.1888
-  9. Greater Flamingo               cosine similarity -0.3609
-  10. European Robin                 cosine similarity -0.4042
-  -> predicted category: no match (best similarity 0.5593 < threshold 0.694 (Great Tit.jpg))
+[detected] threshold 0.686 (calibrated: max F1 on same-species pairs; F1 0.302, precision 0.250, recall 0.381, equal-error-rate 0.177; mean similarity same 0.611 vs different 0.216)
+  1. Great Tit.jpg                  cosine similarity 0.4437
+  2. Mandarin Duck                  cosine similarity 0.4297
+  3. Common Kingfisher.             cosine similarity 0.3679
+  4. common Ostrich                 cosine similarity 0.3416
+  5. Atlantic Puffin                cosine similarity 0.3392
+  6. eurasian-blue                  cosine similarity 0.2340
+  7. European Robin                 cosine similarity 0.2046
+  8. Greater Flamingo               cosine similarity 0.1930
+  9. Emperor Penguin                cosine similarity 0.1532
+  10. Western Barn Owl               cosine similarity 0.0706
+  -> predicted category: no match (best similarity 0.4437 < threshold 0.686 (Great Tit.jpg))
 
-[segmented] threshold 0.724 (calibrated during training; details not stored in this checkpoint)
-  1. Great Tit.jpg                  cosine similarity 0.6602
-  2. eurasian-blue                  cosine similarity 0.6001
-  3. Emperor Penguin                cosine similarity 0.2784
-  4. Common Kingfisher.             cosine similarity 0.1409
-  5. European Robin                 cosine similarity 0.1344
-  6. common Ostrich                 cosine similarity 0.0149
-  7. Mandarin Duck                  cosine similarity -0.0312
-  8. Atlantic Puffin                cosine similarity -0.1216
-  9. Western Barn Owl               cosine similarity -0.3841
-  10. Greater Flamingo               cosine similarity -0.4152
-  -> predicted category: no match (best similarity 0.6602 < threshold 0.724 (Great Tit.jpg))
+[segmented] threshold 0.697 (calibrated: max F1 on same-species pairs; F1 0.387, precision 0.337, recall 0.452, equal-error-rate 0.147; mean similarity same 0.645 vs different 0.182)
+  1. Great Tit.jpg                  cosine similarity 0.6458
+  2. European Robin                 cosine similarity 0.3289
+  3. eurasian-blue                  cosine similarity 0.3285
+  4. Common Kingfisher.             cosine similarity 0.1985
+  5. Emperor Penguin                cosine similarity 0.1052
+  6. Mandarin Duck                  cosine similarity 0.0552
+  7. common Ostrich                 cosine similarity 0.0541
+  8. Atlantic Puffin                cosine similarity -0.0216
+  9. Western Barn Owl               cosine similarity -0.1297
+  10. Greater Flamingo               cosine similarity -0.2667
+  -> predicted category: no match (best similarity 0.6458 < threshold 0.697 (Great Tit.jpg))
