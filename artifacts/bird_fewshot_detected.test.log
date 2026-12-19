@@ -1,8 +1,2 @@
-2026-12-18 15:38:51,194 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
-2026-12-18 15:38:52,214 | Preparing 3431 detected images (cached as PNG in C:\Semester7\CV_project\CV_Project\artifacts\fewshot_cache\detected)
-2026-12-18 15:38:53,750 |   prepared 16/3431
-2026-12-18 15:39:14,640 |   prepared 816/3431
-2026-12-18 15:39:34,836 |   prepared 1616/3431
-2026-12-18 15:39:55,026 |   prepared 2416/3431
-2026-12-18 15:40:14,054 |   prepared 3216/3431
-2026-12-18 15:41:59,294 | TEST | novel 5-way 1-shot 91.17% 5-shot 95.70% | all-species top-1 77.48% top-3 92.52%
+2026-12-19 01:15:36,278 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-19 01:17:18,650 | TEST | novel 5-way 1-shot 91.17% 5-shot 95.70% | all-species top-1 77.48% top-3 92.52%

@@ -25,8 +25,16 @@ TRAIN_COLOR = "#90B7DB"
 WARNING = "#F4BD91"
 METRICS = ARTIFACTS / "validation.json"
 DETECTOR_METRICS = ARTIFACTS / "yolo_bird_validation.json"
-BIRD_METRICS = {"detected": ARTIFACTS / "bird_fewshot_detected.json", "segmented": ARTIFACTS / "bird_fewshot_segmented.json"}
+BIRD_METRICS = {"detected, from scratch (required)": ARTIFACTS / "bird_fewshot_scratch_detected.json",
+                "segmented, from scratch (required)": ARTIFACTS / "bird_fewshot_scratch_segmented.json",
+                "detected, fine-tuned (extra)": ARTIFACTS / "bird_fewshot_detected.json",
+                "segmented, fine-tuned (extra)": ARTIFACTS / "bird_fewshot_segmented.json"}
 BREED_METRICS = {"original": ARTIFACTS / "breed_original.json", "segmented": ARTIFACTS / "breed_segmented.json"}
+# The two bird few-shot models the GUI can use. The command-line scripts always use the first one.
+BIRD_MODES = {"Bird few-shot: From scratch (required)": "scratch",
+              "Bird few-shot: Pretrained + fine-tuned (extra experiment)": "finetuned"}
+INIT_NAMES = {"scratch": "from scratch", "finetuned": "pretrained + fine-tuned"}
+EXTRA_NOTE = "Extra experiment. The command-line test scripts always default to the from-scratch models."
 WINDOWS_IMAGE_PICKER = r"""
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Windows.Forms
@@ -79,6 +87,8 @@ class AnimalRecognitionApp(ctk.CTk):
         self.metrics = read_json(METRICS) if METRICS.exists() else None
         self.segmentation_metrics, self.segmentation_examples = SEGMENTATION_METRICS, SEGMENTATION_EXAMPLES
         self.recognition_stages = None          # segmenter + detector + recognition models, built once on first use
+        self.bird_init = "scratch"              # which bird few-shot models the three recognition tabs use
+        self.bird_banners = []
         self.stages_lock = threading.Lock()
         self.picker_process = None
         self.executor = ThreadPoolExecutor(max_workers=1)
@@ -89,6 +99,7 @@ class AnimalRecognitionApp(ctk.CTk):
         self.build_image_controls(header)
         label(header, "Animal recognition", 32, weight="bold").pack(anchor="w")
         label(header, "Classification, segmentation and few-shot recognition", 14, MUTED).pack(anchor="w")
+        self.build_bird_selector(header)
 
         self.tabs = ctk.CTkTabview(
             self, fg_color=BACKGROUND, corner_radius=12, anchor="nw",
@@ -119,6 +130,77 @@ class AnimalRecognitionApp(ctk.CTk):
         self.set_buttons("disabled")
         # Let CustomTkinter finish setting up the Windows window before importing PyTorch.
         self.after(250, self.start_model_loading)
+
+    # ------------------------------------------------------------------ bird model selector (Few-shot, Pipeline test, Individual test)
+    def build_bird_selector(self, parent):
+        row = ctk.CTkFrame(parent, fg_color="transparent")
+        row.pack(anchor="w", pady=(6, 0))
+        self.bird_selector = ctk.CTkSegmentedButton(
+            row, values=list(BIRD_MODES), command=self.choose_bird_model, selected_color="#285345", selected_hover_color="#336553",
+            unselected_color=SURFACE, unselected_hover_color=LINE, fg_color=SURFACE, text_color=TEXT, font=("Segoe UI", 13, "bold"))
+        self.bird_selector.set(next(iter(BIRD_MODES)))
+        self.bird_selector.pack(side="left")
+        self.bird_note = label(row, "", 12, WARNING)
+        self.bird_note.pack(side="left", padx=12)
+
+    def banner(self, parent, **pack):
+        """A line that names the bird checkpoint in use; one per tab, all updated together."""
+        text = label(parent, "", 12, ACCENT, wraplength=980, justify="left")
+        text.pack(anchor="w", **pack)
+        self.bird_banners.append(text)
+        text.configure(text="Bird few-shot model in use: loading …")      # real text once PyTorch is imported (show_model_ready)
+        return text
+
+    def current_paths(self):
+        from cv_project.inference import default_paths
+        return default_paths(self.bird_init)
+
+    def bird_banner_text(self, recognizers=None):
+        paths = self.current_paths()
+        parts = []
+        for variant, path in (("detected", paths.bird_a), ("segmented", paths.bird_b)):
+            loaded = (recognizers or {}).get(variant)
+            state = (f"loaded: {INIT_NAMES[loaded.init]}, {loaded.arch}" if loaded else f"{INIT_NAMES[self.bird_init]}")
+            parts.append(f"{variant} {Path(path).name} ({state})")
+        return "Bird few-shot model in use · " + " · ".join(parts)
+
+    def refresh_bird_banners(self, recognizers=None):
+        if recognizers is None and self.recognition_stages is not None:
+            recognizers = self.recognition_stages.recognizers
+        for text in self.bird_banners:
+            text.configure(text=self.bird_banner_text(recognizers))
+
+    def choose_bird_model(self, choice):
+        """Switch the bird recognisers in the background; the segmenter, detector and classifier stay loaded."""
+        if not self.model_future.done():
+            self.bird_selector.set(next(k for k, v in BIRD_MODES.items() if v == self.bird_init))
+            return                                           # PyTorch is still loading; try again in a moment
+        self.bird_init = BIRD_MODES[choice]
+        self.bird_note.configure(text=EXTRA_NOTE if self.bird_init == "finetuned" else "")
+        self.individual_session = None                       # it holds the previous recognisers
+        self.ind_run_button.configure(state="disabled")
+        for text in self.bird_banners:
+            text.configure(text=f"Loading the bird model: {INIT_NAMES[self.bird_init]} …")
+        self.bird_selector.configure(state="disabled")
+        self.set_stage_status("Bird model changed: choose the image again.", MUTED)
+        future = self.executor.submit(self.reload_bird_models, self.bird_init)
+        self.after(100, self.finish_bird_switch, future)
+
+    def reload_bird_models(self, init):
+        with self.stages_lock:
+            if self.recognition_stages is not None:
+                self.recognition_stages.load_bird_models(self.current_paths())
+
+    def finish_bird_switch(self, future):
+        if not future.done():
+            self.after(100, self.finish_bird_switch, future)
+            return
+        self.bird_selector.configure(state="normal")
+        if future.exception():
+            self.bird_note.configure(text=f"Could not load the bird model: {future.exception()}")
+        self.refresh_bird_banners()
+        if self.ind_folder is not None:
+            self.load_individual_folder(self.ind_folder)    # reload the anchor session with the chosen models
 
     def start_model_loading(self):
         self.model_future = self.executor.submit(self.load_classifier)
@@ -314,6 +396,7 @@ class AnimalRecognitionApp(ctk.CTk):
         panel = self.panel(parent)
         panel.pack(fill="both", expand=True)
         label(panel, "Fine-grained recognition validation", 20, weight="bold").pack(anchor="w", padx=20, pady=(12, 0))
+        self.banner(panel, padx=20)
         if DETECTOR_METRICS.is_file():
             box = read_json(DETECTOR_METRICS)["validation"]
             label(panel, f"Bird detector (YOLOv8)   mAP@0.5 {box['mAP50']:.1%}   ·   mAP@0.5:0.95 {box['mAP50_95']:.1%}",
@@ -372,7 +455,7 @@ class AnimalRecognitionApp(ctk.CTk):
             if self.recognition_stages is None:
                 from cv_project.inference import RecognitionStages
 
-                self.recognition_stages = RecognitionStages(self.model_future.result())
+                self.recognition_stages = RecognitionStages(self.model_future.result(), self.current_paths())
             return self.recognition_stages
 
     def show_analysis(self, future, parent):
@@ -382,6 +465,7 @@ class AnimalRecognitionApp(ctk.CTk):
         self.set_buttons("normal")
         try:
             mask, foreground, rankings = future.result()
+            self.refresh_bird_banners()
         except Exception as error:
             self.set_stage_status(f"Could not run the later stages. {error}", WARNING)
             return
@@ -478,6 +562,7 @@ class AnimalRecognitionApp(ctk.CTk):
         if not self.model_future.done():
             self.after(70, self.show_model_ready)
             return
+        self.refresh_bird_banners()
         if self.status.cget("text") != "Loading saved model…":
             return
         error = self.model_future.exception()
@@ -588,6 +673,7 @@ class AnimalRecognitionApp(ctk.CTk):
     # ------------------------------------------------------------------ tab: Pipeline test
     def build_pipeline_test(self, parent):
         self.pipe_input = self.pipe_output = None
+        self.banner(parent, pady=(0, 2))
         bar = ctk.CTkFrame(parent, fg_color="transparent")
         bar.pack(fill="x", pady=(2, 6))
         button = dict(height=34, fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color="#0E2A21", font=("Segoe UI", 14, "bold"))
@@ -637,14 +723,13 @@ class AnimalRecognitionApp(ctk.CTk):
 
         def work(post):                                   # background thread: the same functions as the command line
             from cv_project import test_pipeline as pipeline
-            from cv_project.inference import default_paths
             files, _ = pipeline.find_images(input_folder)        # skips pictures written by earlier runs
             if not files:
                 raise ValueError("No input images found in the folder.")
             if output_folder:
                 output_folder.mkdir(parents=True, exist_ok=True)
             post(("status", "Loading models…"))
-            pipeline.check_models(default_paths())          # clear message if a stage was not trained yet
+            pipeline.check_models(self.current_paths())      # clear message if a stage was not trained yet
             stages = self.get_stages()
             timer, stems, started = pipeline.Timer(), pipeline.output_stems(files, output_folder), perf_counter()
             saved_in = set()
@@ -684,6 +769,7 @@ class AnimalRecognitionApp(ctk.CTk):
                     self.show_tile(images, image, caption)
             elif kind == "summary":
                 self.pipe_status.configure(text=f"Finished · {payload}", text_color=ACCENT)
+                self.refresh_bird_banners()
             elif kind == "error":
                 self.pipe_status.configure(text=f"Pipeline test stopped: {payload}", text_color=WARNING)
             elif kind == "done":
@@ -696,6 +782,7 @@ class AnimalRecognitionApp(ctk.CTk):
     # ------------------------------------------------------------------ tab: Individual test
     def build_individual_test(self, parent):
         self.ind_folder = None
+        self.ind_banner = self.banner(parent, pady=(0, 2))
         bar = ctk.CTkFrame(parent, fg_color="transparent")
         bar.pack(fill="x", pady=(2, 6))
         button = dict(height=34, fg_color=ACCENT, hover_color=ACCENT_HOVER, text_color="#0E2A21", font=("Segoe UI", 14, "bold"))
@@ -735,8 +822,7 @@ class AnimalRecognitionApp(ctk.CTk):
 
         def work(post):
             from cv_project import test_individual as individual
-            from cv_project.inference import default_paths
-            session = individual.open_session(folder, default_paths(), self.device(), self.model_future.result())
+            session = individual.open_session(folder, self.current_paths(), self.device(), self.model_future.result())
             post(("session", session))
             post(("result", self.compare_in_thread(session, None)))
 
@@ -766,6 +852,10 @@ class AnimalRecognitionApp(ctk.CTk):
     def handle_individual(self, kind, payload):
         if kind == "session":
             self.individual_session = payload
+            if payload["parent"] == "Bird":                  # the models and thresholds of THIS session's checkpoints
+                self.ind_banner.configure(text=self.bird_banner_text({v: e for v, (e, _, _) in payload["variants"].items()}))
+            else:
+                self.ind_banner.configure(text=f"{payload['parent']} anchor: the breed models are used (the bird few-shot selection does not apply).")
             for caption, entry, (variant, calibrated) in zip(self.ind_threshold_labels, self.ind_entries.values(),
                                                               payload["thresholds"].items()):
                 caption.configure(text=f"Threshold {VARIANT_TITLES.get((payload['parent'], variant), variant)[0]}")

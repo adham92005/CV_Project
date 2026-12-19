@@ -1,0 +1,2 @@
+2026-12-19 02:29:54,589 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-19 02:30:34,640 | TEST | novel 5-way 1-shot 75.94% 5-shot 86.93% | all-species top-1 44.14% top-3 65.45%

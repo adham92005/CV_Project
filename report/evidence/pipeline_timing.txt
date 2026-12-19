@@ -1,0 +1,12 @@
+Measured 2026-12-19 on the RTX 4050 laptop GPU: cv_project.test_pipeline over the 9 images of some_images (3 bird, 3 cat, 3 dog), scratch bird models. Includes warm-up effects; not an accuracy measurement.
+
+Processed 9 images (0 failed) on cuda in 2.8s; models loaded in 2.5s
+stage                                calls  ms / call
+1 classify (ConvNeXt)                    9       57.6
+2 segment (SegFormer-B2)                 9      136.8
+3 detect (YOLO)                          3      197.5
+4 bird species A (detected crop)         3       30.6
+4 breed A (original)                     6       12.2
+5 bird species B (segmented)             3        7.1
+5 breed B (segmented)                    6       11.0
+whole pipeline per image                 9      315.9

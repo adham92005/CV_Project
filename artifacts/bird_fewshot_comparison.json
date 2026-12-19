@@ -1,0 +1,102 @@
+{
+  "detected/scratch": {
+    "variant": "detected",
+    "init": "scratch",
+    "pretrained": "none - random initialisation of every weight (no pretrained weights loaded)",
+    "epochs": 40,
+    "best_epoch": 35,
+    "lr": [
+      0.0005,
+      0.0005
+    ],
+    "training_minutes": 14.2,
+    "validation": {
+      "novel_5way_1shot": 0.7292400010228157,
+      "novel_5way_5shot": 0.8531999970674515
+    },
+    "validation_all_species_top1": 0.32767295837402344,
+    "validation_episodes": 1000,
+    "test": {
+      "novel_5way_1shot": 0.7021600027531385,
+      "novel_5way_5shot": 0.8313999988138676
+    },
+    "test_all_species_top1": 0.3244743049144745,
+    "test_episodes": 1000,
+    "test_queries_all_species": 3424
+  },
+  "detected/finetuned": {
+    "variant": "detected",
+    "init": "finetuned",
+    "pretrained": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 (ImageNet-1K)",
+    "epochs": 25,
+    "best_epoch": 16,
+    "lr": [
+      0.0001,
+      0.001
+    ],
+    "training_minutes": 43.4,
+    "validation": {
+      "novel_5way_1shot": 0.9295199962854386,
+      "novel_5way_5shot": 0.9706799967885017
+    },
+    "validation_all_species_top1": 0.7930817604064941,
+    "validation_episodes": 1000,
+    "test": {
+      "novel_5way_1shot": 0.9116799964904785,
+      "novel_5way_5shot": 0.9570399957895279
+    },
+    "test_all_species_top1": 0.7748247385025024,
+    "test_episodes": 1000,
+    "test_queries_all_species": 3424
+  },
+  "segmented/scratch": {
+    "variant": "segmented",
+    "init": "scratch",
+    "pretrained": "none - random initialisation of every weight (no pretrained weights loaded)",
+    "epochs": 40,
+    "best_epoch": 31,
+    "lr": [
+      0.0005,
+      0.0005
+    ],
+    "training_minutes": 7.7,
+    "validation": {
+      "novel_5way_1shot": 0.7846399993300438,
+      "novel_5way_5shot": 0.8921599971354007
+    },
+    "validation_all_species_top1": 0.4544883966445923,
+    "validation_episodes": 1000,
+    "test": {
+      "novel_5way_1shot": 0.7594000001400709,
+      "novel_5way_5shot": 0.869279996484518
+    },
+    "test_all_species_top1": 0.4413994252681732,
+    "test_episodes": 1000,
+    "test_queries_all_species": 3430
+  },
+  "segmented/finetuned": {
+    "variant": "segmented",
+    "init": "finetuned",
+    "pretrained": "torchvision ConvNeXt_Tiny_Weights.IMAGENET1K_V1 (ImageNet-1K)",
+    "epochs": 25,
+    "best_epoch": 4,
+    "lr": [
+      0.0001,
+      0.001
+    ],
+    "training_minutes": 42.0,
+    "validation": {
+      "novel_5way_1shot": 0.9251599963009357,
+      "novel_5way_5shot": 0.9711599959135055
+    },
+    "validation_all_species_top1": 0.7187696099281311,
+    "validation_episodes": 1000,
+    "test": {
+      "novel_5way_1shot": 0.9034399963021278,
+      "novel_5way_5shot": 0.9489999960660934
+    },
+    "test_all_species_top1": 0.7145772576332092,
+    "test_episodes": 1000,
+    "test_queries_all_species": 3430
+  }
+}

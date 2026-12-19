@@ -1,6 +1,6 @@
 # Fine-grained animal recognition
 
-Pipeline: (1) parent classifier Bird / Cat / Dog, (2) SegFormer-B2 segmentation (background, bird, cat, dog), (3) YOLOv8 bird detector, (4) bird species recognition with a one/few-shot embedding model, trained twice (A: detected crop, B: segmented bird on black), (5) cat/dog breed classifier, trained twice (A: original image, B: segmented animal on black). Every model is trained by us (fine-tuned from the pretrained weights named in its metrics JSON and log). The desktop GUI (`app.py`) runs the stages on one image and shows their validation results.
+Pipeline: (1) parent classifier Bird / Cat / Dog, (2) SegFormer-B2 segmentation (background, bird, cat, dog), (3) YOLOv8 bird detector, (4) bird species recognition with a one/few-shot embedding model, trained twice (A: detected crop, B: segmented bird on black), (5) cat/dog breed classifier, trained twice (A: original image, B: segmented animal on black). The two REQUIRED bird few-shot models are trained **from scratch** (random initialisation, no pretrained weights); every other model is fine-tuned from the pretrained weights named in its metrics JSON and log. The original ImageNet-pretrained, fine-tuned bird few-shot models are kept as an EXTRA experiment: the test scripts never use them, and the GUI uses them only when you pick them in the selector at the top of the window. The desktop GUI (`app.py`) runs the stages on one image and shows their validation results.
 
 ## Setup (Windows)
 
@@ -48,10 +48,15 @@ Every training command logs each epoch to the console and to a `.log` file next 
 4. Bird species, variants A (`detected`, needs the detector) and B (`segmented`, needs the segmenter)
 
 ```powershell
-.\.venv\Scripts\python.exe -m cv_project.few_shot --variant detected
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant detected --sanity   # few-minute check first: loss must drop below the margin (writes to artifacts\sanity_check)
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant detected                    # REQUIRED, from scratch (default --init scratch)
 .\.venv\Scripts\python.exe -m cv_project.few_shot --variant segmented
 .\.venv\Scripts\python.exe -m cv_project.few_shot --variant detected --evaluate-test
 .\.venv\Scripts\python.exe -m cv_project.few_shot --variant segmented --evaluate-test
+# EXTRA experiment (ImageNet-pretrained + fine-tuned; existing files are protected, --force would overwrite them):
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant detected --init finetuned --evaluate-test
+.\.venv\Scripts\python.exe -m cv_project.few_shot --variant segmented --init finetuned --evaluate-test
+.\.venv\Scripts\python.exe report\compare_bird_models.py                                # scratch vs fine-tuned comparison table (JSON + markdown)
 ```
 
 5. Cat/dog breeds, variants A (`original`) and B (`segmented`, needs the segmenter)
@@ -90,6 +95,8 @@ Example folder for `test_individual` (`--threshold 0.6` overrides the calibrated
 unseen_case\anchor.jpg   unseen_case\Atlantic_Puffin.jpg   unseen_case\Common_Tern.jpg   unseen_case\Razorbill.jpg
 ```
 
+The selector at the top of the GUI chooses the bird few-shot model for the **Few-shot**, **Pipeline test** and **Individual test** tabs: *From scratch (required)* is the default, *Pretrained + fine-tuned (extra experiment)* is the extra one. Each of those tabs names the checkpoint file, its initialisation and architecture; switching reloads only the two bird recognisers in the background (segmenter, detector and classifier stay loaded) and the Individual test uses the calibrated threshold stored in the chosen checkpoint. The command-line scripts ignore the selector and always load the scratch models.
+
 Both scripts are also tabs of the GUI (**Pipeline test** and **Individual test**). They call the same functions (`run_one` / `open_session` + `compare`) on a background thread and save the same files. In the Individual tab the threshold boxes (one per variant) start at the calibrated values; editing them overrides only for that run.
 
 ### Thresholds for `test_individual`
@@ -108,10 +115,27 @@ All pixel handling lives in `cv_project/preprocessing.py`, shared by training an
 | 1 Classifier | `convnext_tiny.pt`, `validation.json`, `validation.log`, `validation_examples.png`, `validation_test.json` |
 | 2 Segmentation | `segformer_b2.pt`, `segmentation_validation_b2.json/.log`, `segmentation_examples_b2.png`, `segmentation_validation_b2_test.json` |
 | 3 Detector | `yolo_bird.pt`, `yolo_bird_validation.json/.log`, `yolo_bird_results.csv/.png`, `yolo_bird_examples.png`, `yolo_bird_validation_test.json` |
-| 4 Birds | `fewshot_subclass_split.json`, `bird_fewshot_{detected,segmented}.pt/.json/.log`, `..._test.json` |
+| 4 Birds (required, from scratch) | `fewshot_subclass_split.json`, `bird_fewshot_scratch_{detected,segmented}.pt/.json/.log`, `..._test.json`, `..._curves.png`, `..._examples.png` |
+| 4 Birds (extra, fine-tuned) | `bird_fewshot_{detected,segmented}.pt/.json/.log`, `..._test.json` |
 | 5 Breeds | `breed_{original,segmented}.pt/.json/.log`, `breed_*_examples.png`, `breed_*_test.json` |
 
 The `*.pt` files are not tracked by git. Caches (`artifacts/fewshot_cache/`, `artifacts/breed_cache/`, `artifacts/yolo_data/`) are rebuilt automatically by the commands that need them and can be deleted at any time; `artifacts/yolo_runs/` is the raw ultralytics output of the detector run (the report files are copied to `artifacts/`). `.work/yolo/` holds ultralytics' settings and the downloaded `yolov8s.pt`. The GUI and the test scripts read models from `artifacts/` only.
+
+### Bird few-shot from scratch: recipe and what failed first
+
+The first from-scratch attempt (ConvNeXt-Tiny, batch-hard triplet loss, margin 0.3, lr 5e-4, 224 px, fp16 embeddings) **collapsed**: the triplet loss sat at exactly the margin with 100% violating triplets from epoch 2, every cosine similarity was 1.0, the calibrated threshold was 0.99999 and novel 5-way accuracy stayed near chance (22-40%). The files are kept as evidence in `artifacts/failed_runs/convnext_batchhard_triplet/`. Batch-hard mining without a pretrained network is known to collapse to a single point (all distances 0 gives loss = margin).
+
+The current required recipe (`SCRATCH_CONFIG` in `cv_project/few_shot.py`) is still fully random-initialised, no pretrained weights:
+
+| | required scratch models | extra fine-tuned models |
+|---|---|---|
+| backbone | ResNet-18 (BatchNorm), random init, 256-d L2-normalised head | ConvNeXt-Tiny, ImageNet-pretrained, fine-tuned |
+| input | 160 px, strong augmentation (wide crops, rotation, colour jitter, random erasing) | 224 px, mild augmentation |
+| loss | batch-all triplet (margin 0.2) + cosine-softmax classification over the 156 base species (head dropped at inference), losses in float32 | batch-hard triplet (margin 0.3) |
+| batch / schedule | 16 species x 4 images, AdamW lr 5e-4, 3 warm-up epochs, grad clip 5, 40 epochs | 8 x 4, lr 1e-4 / 1e-3, 1 warm-up epoch, 25 epochs |
+| same in both | species split (156 base / 39 novel), 5-way episodes, 1000 final episodes, supports from the train split, epoch chosen by validation novel 5-way 5-shot, same threshold calibration, same test protocol | |
+
+Safeguards: every epoch logs the mean pairwise cosine and the embedding standard deviation; training aborts (exit code 2, nothing saved) if the loss equals the margin with 100% violating triplets, or the mean pairwise cosine is >= 0.99, for 3 consecutive epochs after warm-up. A calibrated threshold >= 0.999 prints a warning at training, test evaluation and checkpoint loading. `--sanity` trains on 20 base species and checks that the loss falls clearly below the margin, the violating fraction falls, the embedding is not collapsed and novel 1-shot is clearly above chance.
 
 ## Licences
 

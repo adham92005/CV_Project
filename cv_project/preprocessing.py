@@ -158,6 +158,16 @@ def fewshot_train_transform(size: int = FEWSHOT_SIZE):
     ])
 
 
+def fewshot_strong_train_transform(size: int = FEWSHOT_SIZE):
+    """Stronger augmentation for models trained from scratch (same policy for both bird variants): wider random
+    crops, slight rotation, stronger colour jitter and random erasing. Training only."""
+    return T.Compose([
+        PadToSquare(), T.RandomResizedCrop(size, scale=(0.35, 1.0), ratio=(0.8, 1.25)),
+        T.RandomHorizontalFlip(), T.RandomRotation(15), T.ColorJitter(0.4, 0.4, 0.4, 0.05),
+        *_to_normalized_tensor(), T.RandomErasing(p=0.25, scale=(0.02, 0.2)),
+    ])
+
+
 # --------------------------------------------------------------------------- foreground / crops
 def foreground_image(image: Image.Image, labels: Image.Image, animal: str) -> Image.Image:
     """Keep the pixels whose label is `animal` unchanged and set every other pixel to exactly 0."""

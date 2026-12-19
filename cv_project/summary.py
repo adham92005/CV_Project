@@ -7,6 +7,7 @@ It only reads the metrics JSON files in artifacts/; nothing is evaluated or trai
 from __future__ import annotations
 
 from .data import ARTIFACTS, read_json
+from .few_shot import artifact_stem
 
 
 def load(name: str) -> dict | None:
@@ -41,12 +42,13 @@ def rows() -> list[tuple[str, str, str, str, str]]:
         table.append(("3 Bird detector (YOLOv8)", "mAP50 / mAP50-95",
                       f"{percent(run['validation']['mAP50'])} / {percent(run['validation']['mAP50_95'])}",
                       "-" if not test else f"{percent(test['mAP50'])} / {percent(test['mAP50_95'])}", minutes(run)))
-    for variant in ("detected", "segmented"):
-        run, test = load(f"bird_fewshot_{variant}.json"), load(f"bird_fewshot_{variant}_test.json")
+    for variant, init in (("detected", "scratch"), ("segmented", "scratch"), ("detected", "finetuned"), ("segmented", "finetuned")):
+        stem = artifact_stem(variant, init)
+        run, test = load(f"{stem}.json"), load(f"{stem}_test.json")
         if run:
             def cell(result):
                 return f"{percent(result['novel_5way_1shot']['mean'])} (1-shot) / {percent(result['novel_5way_5shot']['mean'])} (5-shot)"
-            table.append((f"4 Bird species, {variant}", "unseen species, 5-way", cell(run["validation"]),
+            table.append((f"4 Bird species, {variant}, " + ("from scratch (required)" if init == "scratch" else "fine-tuned (extra)"), "unseen species, 5-way", cell(run["validation"]),
                           "-" if not test else cell(test), minutes(run)))
     for variant in ("original", "segmented"):
         run, test = load(f"breed_{variant}.json"), load(f"breed_{variant}_test.json")

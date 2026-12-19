@@ -1,0 +1,48 @@
+2026-12-19 02:04:24,334 | Variant detected (YOLO bird crops) | 156 base + 39 novel species | config {'seed': 42, 'epochs': 40, 'classes_per_batch': 16, 'images_per_class': 4, 'margin': 0.2, 'embedding_dim': 256, 'lr_backbone': 0.0005, 'lr_head': 0.0005, 'weight_decay': 0.05, 'warmup_epochs': 3, 'novel_fraction': 0.2, 'ways': 5, 'queries': 5, 'val_episodes': 200, 'final_episodes': 1000, 'prototype_shots': 5, 'workers': 4, 'arch': 'resnet18', 'image_size': 160, 'mining': 'batch_all', 'cls_weight': 1.0, 'cls_scale': 20.0, 'grad_clip': 5.0, 'strong_augmentation': True, 'guard_patience': 3}
+2026-12-19 02:04:24,335 | Initialisation: none - random initialisation of every weight (no pretrained weights loaded) | architecture resnet18 | prepared with C:\Semester7\CV_project\CV_Project\artifacts\yolo_bird.pt
+2026-12-19 02:04:24,373 | Device: NVIDIA GeForce RTX 4050 Laptop GPU (6.0 GiB VRAM), mixed precision ON
+2026-12-19 02:04:24,423 | Coverage (images where detector/segmenter found a bird): {'train': {'rows': 6406, 'prepared': 6405, 'missed': 1}, 'validation': {'rows': 1593, 'prepared': 1590, 'missed': 3}}
+2026-12-19 02:05:58,032 | Epoch 01/40 | triplet loss 0.1947 (violating 87%) | class CE 5.352 acc 1% | embedding: mean pairwise cosine 0.867, std 0.0219 | novel val 5-way 1-shot 32.90% 5-shot 40.30% | 93s
+2026-12-19 02:06:16,376 | Epoch 02/40 | triplet loss 0.1705 (violating 67%) | class CE 5.051 acc 2% | embedding: mean pairwise cosine 0.777, std 0.0278 | novel val 5-way 1-shot 37.00% 5-shot 46.34% | 18s
+2026-12-19 02:06:43,264 | Epoch 03/40 | triplet loss 0.1507 (violating 64%) | class CE 4.927 acc 3% | embedding: mean pairwise cosine 0.789, std 0.0273 | novel val 5-way 1-shot 39.88% 5-shot 50.78% | 27s
+2026-12-19 02:07:10,564 | Epoch 04/40 | triplet loss 0.1373 (violating 65%) | class CE 4.691 acc 5% | embedding: mean pairwise cosine 0.820, std 0.0252 | novel val 5-way 1-shot 42.82% 5-shot 53.84% | 27s
+2026-12-19 02:07:37,355 | Epoch 05/40 | triplet loss 0.1274 (violating 63%) | class CE 4.481 acc 5% | embedding: mean pairwise cosine 0.817, std 0.0254 | novel val 5-way 1-shot 45.76% 5-shot 58.30% | 27s
+2026-12-19 02:08:04,508 | Epoch 06/40 | triplet loss 0.1193 (violating 60%) | class CE 4.291 acc 6% | embedding: mean pairwise cosine 0.812, std 0.0258 | novel val 5-way 1-shot 47.82% 5-shot 59.16% | 27s
+2026-12-19 02:08:31,336 | Epoch 07/40 | triplet loss 0.1126 (violating 58%) | class CE 4.167 acc 7% | embedding: mean pairwise cosine 0.807, std 0.0262 | novel val 5-way 1-shot 50.18% 5-shot 62.56% | 27s
+2026-12-19 02:08:54,107 | Epoch 08/40 | triplet loss 0.1069 (violating 57%) | class CE 4.017 acc 8% | embedding: mean pairwise cosine 0.798, std 0.0269 | novel val 5-way 1-shot 49.56% 5-shot 63.60% | 23s
+2026-12-19 02:09:11,453 | Epoch 09/40 | triplet loss 0.1039 (violating 56%) | class CE 3.901 acc 9% | embedding: mean pairwise cosine 0.789, std 0.0275 | novel val 5-way 1-shot 52.70% 5-shot 66.42% | 17s
+2026-12-19 02:09:28,761 | Epoch 10/40 | triplet loss 0.0971 (violating 54%) | class CE 3.780 acc 11% | embedding: mean pairwise cosine 0.767, std 0.0289 | novel val 5-way 1-shot 54.22% 5-shot 67.62% | 17s
+2026-12-19 02:09:46,168 | Epoch 11/40 | triplet loss 0.0974 (violating 54%) | class CE 3.707 acc 13% | embedding: mean pairwise cosine 0.761, std 0.0294 | novel val 5-way 1-shot 56.48% 5-shot 71.06% | 17s
+2026-12-19 02:10:12,675 | Epoch 12/40 | triplet loss 0.0892 (violating 50%) | class CE 3.535 acc 15% | embedding: mean pairwise cosine 0.729, std 0.0314 | novel val 5-way 1-shot 57.96% 5-shot 71.94% | 26s
+2026-12-19 02:10:41,017 | Epoch 13/40 | triplet loss 0.0830 (violating 47%) | class CE 3.405 acc 16% | embedding: mean pairwise cosine 0.705, std 0.0327 | novel val 5-way 1-shot 58.12% 5-shot 73.04% | 28s
+2026-12-19 02:11:08,156 | Epoch 14/40 | triplet loss 0.0807 (violating 46%) | class CE 3.303 acc 18% | embedding: mean pairwise cosine 0.687, std 0.0338 | novel val 5-way 1-shot 58.06% 5-shot 72.68% | 27s
+2026-12-19 02:11:31,818 | Epoch 15/40 | triplet loss 0.0803 (violating 46%) | class CE 3.247 acc 20% | embedding: mean pairwise cosine 0.679, std 0.0343 | novel val 5-way 1-shot 59.52% 5-shot 73.86% | 24s
+2026-12-19 02:11:49,039 | Epoch 16/40 | triplet loss 0.0765 (violating 43%) | class CE 3.130 acc 22% | embedding: mean pairwise cosine 0.638, std 0.0365 | novel val 5-way 1-shot 61.78% 5-shot 76.22% | 17s
+2026-12-19 02:12:06,126 | Epoch 17/40 | triplet loss 0.0757 (violating 44%) | class CE 3.048 acc 23% | embedding: mean pairwise cosine 0.634, std 0.0367 | novel val 5-way 1-shot 64.36% 5-shot 78.86% | 17s
+2026-12-19 02:12:23,301 | Epoch 18/40 | triplet loss 0.0710 (violating 41%) | class CE 2.938 acc 26% | embedding: mean pairwise cosine 0.611, std 0.0379 | novel val 5-way 1-shot 63.74% 5-shot 78.36% | 17s
+2026-12-19 02:12:40,613 | Epoch 19/40 | triplet loss 0.0690 (violating 39%) | class CE 2.867 acc 27% | embedding: mean pairwise cosine 0.573, std 0.0397 | novel val 5-way 1-shot 65.22% 5-shot 79.10% | 17s
+2026-12-19 02:12:57,839 | Epoch 20/40 | triplet loss 0.0671 (violating 38%) | class CE 2.781 acc 29% | embedding: mean pairwise cosine 0.559, std 0.0403 | novel val 5-way 1-shot 64.98% 5-shot 79.32% | 17s
+2026-12-19 02:13:15,100 | Epoch 21/40 | triplet loss 0.0634 (violating 37%) | class CE 2.648 acc 31% | embedding: mean pairwise cosine 0.538, std 0.0413 | novel val 5-way 1-shot 64.82% 5-shot 79.86% | 17s
+2026-12-19 02:13:32,526 | Epoch 22/40 | triplet loss 0.0600 (violating 35%) | class CE 2.591 acc 33% | embedding: mean pairwise cosine 0.506, std 0.0428 | novel val 5-way 1-shot 65.12% 5-shot 80.46% | 17s
+2026-12-19 02:13:49,915 | Epoch 23/40 | triplet loss 0.0576 (violating 34%) | class CE 2.534 acc 34% | embedding: mean pairwise cosine 0.488, std 0.0435 | novel val 5-way 1-shot 67.44% 5-shot 80.84% | 17s
+2026-12-19 02:14:07,233 | Epoch 24/40 | triplet loss 0.0560 (violating 33%) | class CE 2.374 acc 38% | embedding: mean pairwise cosine 0.454, std 0.0450 | novel val 5-way 1-shot 66.60% 5-shot 81.06% | 17s
+2026-12-19 02:14:24,378 | Epoch 25/40 | triplet loss 0.0556 (violating 32%) | class CE 2.378 acc 37% | embedding: mean pairwise cosine 0.435, std 0.0458 | novel val 5-way 1-shot 69.04% 5-shot 83.40% | 17s
+2026-12-19 02:14:41,545 | Epoch 26/40 | triplet loss 0.0511 (violating 30%) | class CE 2.252 acc 40% | embedding: mean pairwise cosine 0.392, std 0.0474 | novel val 5-way 1-shot 69.38% 5-shot 83.74% | 17s
+2026-12-19 02:14:58,697 | Epoch 27/40 | triplet loss 0.0506 (violating 30%) | class CE 2.190 acc 41% | embedding: mean pairwise cosine 0.375, std 0.0482 | novel val 5-way 1-shot 68.98% 5-shot 83.10% | 17s
+2026-12-19 02:15:15,775 | Epoch 28/40 | triplet loss 0.0525 (violating 31%) | class CE 2.202 acc 42% | embedding: mean pairwise cosine 0.361, std 0.0487 | novel val 5-way 1-shot 70.06% 5-shot 84.50% | 17s
+2026-12-19 02:15:33,057 | Epoch 29/40 | triplet loss 0.0457 (violating 27%) | class CE 2.026 acc 46% | embedding: mean pairwise cosine 0.335, std 0.0497 | novel val 5-way 1-shot 69.78% 5-shot 84.06% | 17s
+2026-12-19 02:15:50,169 | Epoch 30/40 | triplet loss 0.0449 (violating 27%) | class CE 1.978 acc 48% | embedding: mean pairwise cosine 0.311, std 0.0506 | novel val 5-way 1-shot 70.04% 5-shot 84.84% | 17s
+2026-12-19 02:16:07,216 | Epoch 31/40 | triplet loss 0.0443 (violating 26%) | class CE 1.940 acc 48% | embedding: mean pairwise cosine 0.290, std 0.0514 | novel val 5-way 1-shot 70.66% 5-shot 85.38% | 17s
+2026-12-19 02:16:24,555 | Epoch 32/40 | triplet loss 0.0443 (violating 26%) | class CE 1.883 acc 49% | embedding: mean pairwise cosine 0.270, std 0.0521 | novel val 5-way 1-shot 70.98% 5-shot 85.22% | 17s
+2026-12-19 02:16:41,711 | Epoch 33/40 | triplet loss 0.0420 (violating 25%) | class CE 1.846 acc 50% | embedding: mean pairwise cosine 0.250, std 0.0528 | novel val 5-way 1-shot 71.50% 5-shot 86.04% | 17s
+2026-12-19 02:16:58,979 | Epoch 34/40 | triplet loss 0.0408 (violating 24%) | class CE 1.823 acc 50% | embedding: mean pairwise cosine 0.237, std 0.0533 | novel val 5-way 1-shot 71.98% 5-shot 86.12% | 17s
+2026-12-19 02:17:16,023 | Epoch 35/40 | triplet loss 0.0400 (violating 24%) | class CE 1.753 acc 52% | embedding: mean pairwise cosine 0.231, std 0.0535 | novel val 5-way 1-shot 71.86% 5-shot 86.34% | 17s
+2026-12-19 02:17:33,189 | Epoch 36/40 | triplet loss 0.0387 (violating 23%) | class CE 1.705 acc 54% | embedding: mean pairwise cosine 0.224, std 0.0538 | novel val 5-way 1-shot 71.78% 5-shot 86.26% | 17s
+2026-12-19 02:17:50,186 | Epoch 37/40 | triplet loss 0.0377 (violating 23%) | class CE 1.695 acc 53% | embedding: mean pairwise cosine 0.214, std 0.0541 | novel val 5-way 1-shot 72.04% 5-shot 86.18% | 17s
+2026-12-19 02:18:06,496 | Epoch 38/40 | triplet loss 0.0368 (violating 22%) | class CE 1.687 acc 54% | embedding: mean pairwise cosine 0.208, std 0.0543 | novel val 5-way 1-shot 72.06% 5-shot 86.16% | 16s
+2026-12-19 02:18:22,971 | Epoch 39/40 | triplet loss 0.0388 (violating 23%) | class CE 1.704 acc 54% | embedding: mean pairwise cosine 0.206, std 0.0544 | novel val 5-way 1-shot 71.92% 5-shot 86.24% | 16s
+2026-12-19 02:18:39,370 | Epoch 40/40 | triplet loss 0.0353 (violating 22%) | class CE 1.647 acc 55% | embedding: mean pairwise cosine 0.204, std 0.0545 | novel val 5-way 1-shot 71.94% 5-shot 86.14% | 16s
+2026-12-19 02:18:39,372 | Peak GPU memory: 0.61 GiB
+2026-12-19 02:18:39,387 | Final evaluation with the best epoch (35)
+2026-12-19 02:19:49,609 | Saved bird_fewshot_scratch_detected_curves.png and bird_fewshot_scratch_detected_examples.png
+2026-12-19 02:19:49,614 | Novel 5-way 1-shot 72.92% +- 12.75 | 5-shot 85.32% +- 9.16 | threshold 0.686 | training 854.6s

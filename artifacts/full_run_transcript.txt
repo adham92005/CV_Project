@@ -1,0 +1,63 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261219020412
+Username: DESKTOP-P698DH9\LAPTOP
+RunAs User: DESKTOP-P698DH9\LAPTOP
+Configuration Name: 
+Machine: DESKTOP-P698DH9 (Microsoft Windows NT 10.0.26300.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 10312
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Transcript started, output file is artifacts\full_run_transcript.txt
+2026-12-19 02:16:41,711 | Epoch 33/40 | triplet loss 0.0420 (violating 25%) | class CE 1.846 acc 50% | embedding: mean p
+airwise cosine 0.250, std 0.0528 | novel val 5-way 1-shot 71.50% 5-shot 86.04% | 17s
+2026-12-19 02:16:58,979 | Epoch 34/40 | triplet loss 0.0408 (violating 24%) | class CE 1.823 acc 50% | embedding: mean p
+airwise cosine 0.237, std 0.0533 | novel val 5-way 1-shot 71.98% 5-shot 86.12% | 17s
+2026-12-19 02:17:16,023 | Epoch 35/40 | triplet loss 0.0400 (violating 24%) | class CE 1.753 acc 52% | embedding: mean p
+airwise cosine 0.231, std 0.0535 | novel val 5-way 1-shot 71.86% 5-shot 86.34% | 17s
+2026-12-19 02:17:33,189 | Epoch 36/40 | triplet loss 0.0387 (violating 23%) | class CE 1.705 acc 54% | embedding: mean p
+airwise cosine 0.224, std 0.0538 | novel val 5-way 1-shot 71.78% 5-shot 86.26% | 17s
+2026-12-19 02:17:50,186 | Epoch 37/40 | triplet loss 0.0377 (violating 23%) | class CE 1.695 acc 53% | embedding: mean p
+airwise cosine 0.214, std 0.0541 | novel val 5-way 1-shot 72.04% 5-shot 86.18% | 17s
+2026-12-19 02:18:06,496 | Epoch 38/40 | triplet loss 0.0368 (violating 22%) | class CE 1.687 acc 54% | embedding: mean p
+airwise cosine 0.208, std 0.0543 | novel val 5-way 1-shot 72.06% 5-shot 86.16% | 16s
+2026-12-19 02:18:22,971 | Epoch 39/40 | triplet loss 0.0388 (violating 23%) | class CE 1.704 acc 54% | embedding: mean p
+airwise cosine 0.206, std 0.0544 | novel val 5-way 1-shot 71.92% 5-shot 86.24% | 16s
+2026-12-19 02:18:39,370 | Epoch 40/40 | triplet loss 0.0353 (violating 22%) | class CE 1.647 acc 55% | embedding: mean p
+airwise cosine 0.204, std 0.0545 | novel val 5-way 1-shot 71.94% 5-shot 86.14% | 16s
+2026-12-19 02:18:39,372 | Peak GPU memory: 0.61 GiB
+2026-12-19 02:18:39,387 | Final evaluation with the best epoch (35)
+2026-12-19 02:19:49,609 | Saved bird_fewshot_scratch_detected_curves.png and bird_fewshot_scratch_detected_examples.png
+2026-12-19 02:19:49,614 | Novel 5-way 1-shot 72.92% +- 12.75 | 5-shot 85.32% +- 9.16 | threshold 0.686 | training 854.6s
+2026-12-19 02:27:14,901 | Epoch 36/40 | triplet loss 0.0297 (violating 18%) | class CE 1.447 acc 60% | embedding: mean pairwise cosine 0.139, std 0.0566 | n
+ovel val 5-way 1-shot 78.48% 5-shot 90.56% | 10s
+2026-12-19 02:27:24,712 | Epoch 37/40 | triplet loss 0.0285 (violating 17%) | class CE 1.386 acc 61% | embedding: mean pairwise cosine 0.130, std 0.0569 | n
+ovel val 5-way 1-shot 78.98% 5-shot 90.54% | 10s
+2026-12-19 02:27:34,609 | Epoch 38/40 | triplet loss 0.0283 (violating 17%) | class CE 1.395 acc 60% | embedding: mean pairwise cosine 0.126, std 0.0571 | n
+ovel val 5-way 1-shot 79.18% 5-shot 90.36% | 10s
+2026-12-19 02:27:44,528 | Epoch 39/40 | triplet loss 0.0285 (violating 18%) | class CE 1.396 acc 60% | embedding: mean pairwise cosine 0.124, std 0.0571 | n
+ovel val 5-way 1-shot 79.18% 5-shot 90.46% | 10s
+2026-12-19 02:27:54,452 | Epoch 40/40 | triplet loss 0.0279 (violating 17%) | class CE 1.391 acc 61% | embedding: mean pairwise cosine 0.125, std 0.0571 | n
+ovel val 5-way 1-shot 79.32% 5-shot 90.50% | 10s
+2026-12-19 02:27:54,453 | Peak GPU memory: 0.61 GiB
+2026-12-19 02:27:54,476 | Final evaluation with the best epoch (31)
+2026-12-19 02:28:30,808 | Saved bird_fewshot_scratch_segmented_curves.png and bird_fewshot_scratch_segmented_examples.png
+2026-12-19 02:28:30,812 | Novel 5-way 1-shot 78.46% +- 12.62 | 5-shot 89.22% +- 9.31 | threshold 0.697 | training 460.1s
+
+
+
+
+
+
+**********************
+Windows PowerShell transcript end
+End time: 20261219023117
+**********************

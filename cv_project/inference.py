@@ -10,10 +10,11 @@ from .few_shot import BirdRecognizer, default_checkpoint as bird_checkpoint, det
 from .segmentation import COLORS, AnimalSegmenter, foreground_image
 
 
-def default_paths() -> Namespace:
-    """Where each trained model lives by default (the GUI and both test scripts start from these)."""
+def default_paths(bird_init: str = "scratch") -> Namespace:
+    """Where each trained model lives. The command-line scripts always call this without an argument, so they load the
+    REQUIRED from-scratch bird models; only the GUI selector passes "finetuned" (the extra experiment)."""
     return Namespace(classifier=CLASSIFIER_CHECKPOINT, segmenter=SEGMENTER_CHECKPOINT, detector=DETECTOR_WEIGHTS,
-                     bird_a=bird_checkpoint("detected"), bird_b=bird_checkpoint("segmented"),
+                     bird_a=bird_checkpoint("detected", bird_init), bird_b=bird_checkpoint("segmented", bird_init),
                      breed_a=breed_checkpoint("original"), breed_b=breed_checkpoint("segmented"))
 
 
@@ -35,10 +36,15 @@ class RecognitionStages:
         self.classifier, self.device, self.paths = classifier, classifier.device, paths
         self.segmenter = AnimalSegmenter(paths.segmenter, self.device)
         self._detector = None                                   # YOLO is only loaded when a bird needs it
-        self.recognizers = {variant: BirdRecognizer(path, self.device)       # bird model A ("detected") and B
-                            for variant, path in (("detected", paths.bird_a), ("segmented", paths.bird_b)) if Path(path).is_file()}
+        self.load_bird_models(paths)
         self.breeds = {variant: BreedClassifier(path, self.device)           # cat/dog model A ("original") and B
                        for variant, path in (("original", paths.breed_a), ("segmented", paths.breed_b)) if Path(path).is_file()}
+
+    def load_bird_models(self, paths: Namespace) -> None:
+        """(Re)loads ONLY the two bird recognisers (A = detected, B = segmented); every other stage stays loaded."""
+        self.paths = paths
+        self.recognizers = {variant: BirdRecognizer(path, self.device)
+                            for variant, path in (("detected", paths.bird_a), ("segmented", paths.bird_b)) if Path(path).is_file()}
 
     @property
     def detector(self) -> BirdDetector:
